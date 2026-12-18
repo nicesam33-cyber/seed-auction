@@ -170,25 +170,26 @@ const T=()=>S.teams;
 const pool=()=>S.cur?S.pool[S.cur.seed]:[];
 const takenBy=(seed,name)=>{for(const i in S.ro){if(S.ro[i][seed]===name)return +i}return null};
 const myTeam=()=>{if(!S||!S.claims)return null;for(const i in S.claims){if(S.claims[i]&&(S.claims[i]===myId||S.claims[i]===myPeer))return +i}return null};
-let dl=0;const left=()=>{if(!S||!S.cur)return 0;const cap=(S.dur||20)*1000;const v=isHost?S.cur.endsAt-Date.now():dl-Date.now();return Math.max(0,Math.min(cap,v))};
+let dl=0,pdl=0;const pleft=()=>{if(!S||!S.cur||!S.cur.tEnds)return 0;const cap=(S.pdur||10)*1000;const v=isHost?S.cur.tEnds-Date.now():pdl-Date.now();return Math.max(0,Math.min(cap,v))};
+const left=()=>{if(!S||!S.cur)return 0;const cap=(S.dur||20)*1000;const v=isHost?S.cur.endsAt-Date.now():dl-Date.now();return Math.max(0,Math.min(cap,v))};
 function orderFor(amt){const c=S.cur;return T().map((t,i)=>i).sort((a,b)=>(amt[b]??0)-(amt[a]??0)||buN(T()[b].bu)-buN(T()[a].bu)||(c.before[a]-c.before[b])||(c.rnd[a]-c.rnd[b]))}
 function tieWhy(amt,ord){const out={};for(let k=1;k<ord.length;k++){const a=ord[k-1],b=ord[k];if((amt[a]??0)===(amt[b]??0)){out[a]=out[a]||(buN(T()[a].bu)!==buN(T()[b].bu)?'부수 우선':S.cur.before[a]!==S.cur.before[b]?'잔여 포인트 적음':'추첨');}}return out}
 
 // ---------- host actions ----------
 function newState(){const teams=parse($('tTeams').value);const pv=i=>{const e=$('tp'+i);return e?Math.max(0,Math.floor(+e.value||0)):ptsFor(teams[i].bu)};if(teams.length<2)return flash('팀장을 2명 이상 넣어 주세요.');
  const pool={};for(const s of SEEDS){pool[s]=parse($('tP'+s).value);if(pool[s].length!==teams.length)return flash(`${s}시드 인원(${pool[s].length}명)이 팀 수(${teams.length})와 달라요.`)}
-  S={v:1,phase:'lobby',teams:teams.map((t,i)=>({...t,pts:pv(i),start:pv(i)})),pool,done:[],ro:{},claims:{},cur:null,dur:ui.dur||20,pk:S&&S.pk||null,log:[],lpk:S&&S.lpk||{}};
+  S={v:1,phase:'lobby',teams:teams.map((t,i)=>({...t,pts:pv(i),start:pv(i)})),pool,done:[],ro:{},claims:{},cur:null,dur:ui.dur||20,pdur:ui.pdur||10,pk:S&&S.pk||null,log:[],lpk:S&&S.lpk||{}};
  S.teams.forEach((t,i)=>S.ro[i]={});priv={};savePriv();hostKeys().then(pk=>{S.pk=pk||null;commit()});commit()}
 function revealSeed(){const rem=SEEDS.filter(s=>!S.done.includes(s));if(!rem.length)return;const seed=rem[Math.floor(Math.random()*rem.length)];
  S.cur={seed,r:S.done.length+1,endsAt:0,sub:{},amt:null,order:null,turn:0,before:T().map(t=>t.pts),rnd:T().map(()=>Math.random())};S.phase='reveal';commit()}
 function startBid(){S.cur.endsAt=Date.now()+S.dur*1000;S.cur.sub={};priv[S.cur.r]={};savePriv();S.phase='bid';commit()}
 function closeBid(){const b=priv[S.cur.r]||{};T().forEach((t,i)=>{if(b[i]==null)b[i]=0});priv[S.cur.r]=b;savePriv();S.phase='review';commit()}
 function confirmBids(){const b=priv[S.cur.r];const amt={};let bad=null;T().forEach((t,i)=>{const v=Math.floor(+b[i]||0);if(v<0||v>S.cur.before[i])bad=t.name;amt[i]=v});if(bad)return flash(`${bad} 팀장의 금액이 남은 포인트보다 많아요.`);
- S.cur.amt=amt;S.cur.order=orderFor(amt);S.cur.turn=0;T().forEach((t,i)=>t.pts=S.cur.before[i]-amt[i]);S.phase='pick';commit()}
-function doPick(i,name){if(S.phase!=='pick')return;const c=S.cur;if(c.order[c.turn]!==i)return;if(!pool().some(p=>p.name===name)||takenBy(c.seed,name)!=null)return;
- S.ro[i][c.seed]=name;S.log.push({seed:c.seed,team:i,name,amt:c.amt[i]});c.turn++;
+ S.cur.amt=amt;S.cur.order=orderFor(amt);S.cur.turn=0;S.cur.tEnds=Date.now()+(S.pdur||10)*1000;T().forEach((t,i)=>t.pts=S.cur.before[i]-amt[i]);S.phase='pick';commit()}
+function doPick(i,name,auto){if(S.phase!=='pick')return;const c=S.cur;if(c.order[c.turn]!==i)return;if(!pool().some(p=>p.name===name)||takenBy(c.seed,name)!=null)return;
+ S.ro[i][c.seed]=name;S.log.push({seed:c.seed,team:i,name,amt:c.amt[i],auto:!!auto});c.turn++;c.tEnds=Date.now()+(S.pdur||10)*1000;
  if(c.turn>=T().length){S.done.push(c.seed);S.phase=S.done.length>=SEEDS.length?'done':'lobby'}commit()}
-function undoPick(){const c=S.cur;if(!c||!c.order)return;if(S.phase==='lobby'||S.phase==='done'){if(S.done[S.done.length-1]!==c.seed)return;S.done.pop();S.phase='pick'}if(c.turn<=0)return;c.turn--;const i=c.order[c.turn];delete S.ro[i][c.seed];S.log.pop();commit()}
+function undoPick(){const c=S.cur;if(!c||!c.order)return;if(S.phase==='lobby'||S.phase==='done'){if(S.done[S.done.length-1]!==c.seed)return;S.done.pop();S.phase='pick'}if(c.turn<=0)return;c.turn--;const i=c.order[c.turn];delete S.ro[i][c.seed];S.log.pop();c.tEnds=Date.now()+(S.pdur||10)*1000;commit()}
 function undoBids(){if(S.phase!=='pick'||S.cur.turn>0)return;T().forEach((t,i)=>t.pts=S.cur.before[i]);S.cur.amt=null;S.cur.order=null;S.phase='review';commit()}
 
 // host: read leaders' presence
@@ -218,7 +219,7 @@ function teamCards(opts={}){const c=S.cur;const me=myTeam();return`<div class="t
  return`<div class="tm ${turn?'turn':''} ${me===i?'me':''}"><h3><span>${i+1}팀 ${esc(t.name)}</span><span class="pts">${t.pts}</span></h3>
  <div class="note">${esc(buT(t.bu))}${opts.host?` · <span class="dot ${on?'on':''}"></span>${S.claims[i]?(on?'접속':'접속 끊김'):'미접속'}${S.claims[i]?` <button data-un="${i}" style="min-height:32px;padding:0 8px;font-size:13px">해제</button>`:''}`:''}${opts.host&&S.phase==='bid'?` · ${c.sub[i]?'<span class="chip ok">제출</span>':'<span class="chip">대기</span>'}`:''}</div>
  <ul class="rs">${SEEDS.map(s=>`<li><span>${s}시드</span><span>${esc(S.ro[i][s]||'')}${S.ro[i][s]?` <small class="note">${amtOf(i,s)}</small>`:''}</span></li>`).join('')}</ul></div>`}).join('')}</div>`}
-function amtOf(i,s){const l=S.log.find(x=>x.team===i&&x.seed===s);return l?l.amt+'P':''}
+function amtOf(i,s){const l=S.log.find(x=>x.team===i&&x.seed===s);return l?l.amt+'P'+(l.auto?' 자동':''):''}
 function poolHtml(pickable){const c=S.cur;if(!c)return'';return`<div class="pool">${pool().map(p=>{const tb=takenBy(c.seed,p.name);
  if(pickable&&tb==null)return`<button class="pl ${ui.sel===p.name?'sel':''}" data-p="${esc(p.name)}">${esc(p.name)}<small>${esc(buT(p.bu))}</small></button>`;
  return`<div class="pl ${tb!=null?'taken':''}">${esc(p.name)}<small>${esc(buT(p.bu))}${tb!=null?` → ${tb+1}팀`:''}</small></div>`}).join('')}</div>`}
@@ -229,7 +230,7 @@ function summaryText(){return T().map((t,i)=>`[${i+1}팀] ${t.name}(${buT(t.bu)}
 function renderHost(){const c=S?S.cur:null;
  if(!S||S.phase==='setup'||ui.setup){const t=S&&S.teams?S.teams.map(x=>x.name+' '+buT(x.bu)).join('\n'):DEF_T;
   return`<section><h2>경매 설정</h2><p class="note">한 줄에 한 명, “이름 (부수)” 형식이에요. 팀 순서는 위에서부터 1팀, 2팀… 입니다. 포인트는 시작 후 팀별로 따로 고칠 수 있어요.</p>
-  <div class="row"><label for="tBase">1부 기준 포인트</label><input id="tBase" type="number" value="1000" style="width:7em"><label for="tStep">한 부수당</label><input id="tStep" type="number" value="50" style="width:6em"><button id="hAuto">자동 계산</button><label for="tDur">입찰 시간(초)</label><input id="tDur" type="number" value="${S&&S.dur||20}" style="width:6em"></div>
+  <div class="row"><label for="tBase">1부 기준 포인트</label><input id="tBase" type="number" value="1000" style="width:7em"><label for="tStep">한 부수당</label><input id="tStep" type="number" value="50" style="width:6em"><button id="hAuto">자동 계산</button><label for="tDur">입찰 시간(초)</label><input id="tDur" type="number" value="${S&&S.dur||20}" style="width:6em"><label for="tPdur">선택 시간(초)</label><input id="tPdur" type="number" value="${S&&S.pdur||10}" style="width:6em"></div>
   <div class="hostgrid" style="margin-top:12px"><div><label for="tTeams"><b>팀장 (1시드)</b></label><textarea id="tTeams">${esc(t)}</textarea></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">${SEEDS.map(s=>`<div><label for="tP${s}"><b>${s}시드</b></label><textarea id="tP${s}">${esc(S&&S.pool?S.pool[s].map(x=>x.name+' '+buT(x.bu)).join('\n'):DEF_P[s])}</textarea></div>`).join('')}</div></div>
   <h3 style="margin-top:14px">팀별 시작 포인트</h3><p class="note">부수가 낮을수록(숫자가 클수록) 많이 받아요. 1부 1000, 2부 1050, 0부 950… 칸을 직접 고쳐도 돼요.</p><div id="ptsBox"></div><div class="row" style="margin-top:12px"><button class="go big" id="hNew">${S&&S.teams?'설정 적용하고 경매 새로 시작':'경매 방 열기'}</button>${S&&S.teams?'<button id="hCancelSetup">취소</button>':''}</div>
@@ -243,7 +244,7 @@ function renderHost(){const c=S?S.cur:null;
   mid=`<p>${c.r}라운드 <span class="seed">${c.seed}시드</span> 입찰 결과 <span class="note">(확정 전까지 팀장들에게는 안 보여요)</span></p>
   <table><thead><tr><th>순위</th><th>팀</th><th>남은</th><th>입찰액</th></tr></thead><tbody>${ord.map((i,k)=>`<tr><td>${k+1}</td><td>${i+1}팀 ${esc(T()[i].name)} <span class="note">${esc(buT(T()[i].bu))}</span>${why[i]?` <span class="chip">${why[i]}</span>`:''}${c.sub[i]?'':' <span class="chip">미제출→0</span>'}</td><td class="n">${c.before[i]}</td><td class="n"><input class="bidin" type="number" min="0" max="${c.before[i]}" data-b="${i}" value="${b[i]??0}" aria-label="${i+1}팀 입찰액"></td></tr>`).join('')}</tbody></table>
   <p class="note">늦게 냈거나 튕긴 팀장의 금액은 여기서 직접 고치면 돼요. 동점이면 부수가 낮은 팀장(숫자가 큰 쪽) → 남은 포인트가 적은 팀 → 무작위 추첨 순서로 앞섭니다.</p>`}
- if(S.phase==='pick'){const i=c.order[c.turn];ctl=`<span class="big-msg">${i+1}팀 ${esc(T()[i].name)} 선택 차례</span><button id="hUndo">${c.turn?'선택 1개 되돌리기':'입찰 결과로 돌아가기'}</button>`;
+ if(S.phase==='pick'){const i=c.order[c.turn];ctl=`<span class="big-msg">${i+1}팀 ${esc(T()[i].name)} 선택 차례</span><span class="timer" id="tmr">${S.cur.tEnds?Math.ceil(pleft()/1000):'멈춤'}</span><button id="hPause">${ui.paused?'시간 다시 흐르게':'시간 멈춤'}</button><button id="hUndo">${c.turn?'선택 1개 되돌리기':'입찰 결과로 돌아가기'}</button>`;
   mid=`<p>${c.r}라운드 <span class="seed">${c.seed}시드</span> · 팀장이 폰에서 고르거나, 진행자가 이름을 두 번 눌러 대신 고를 수 있어요.</p>${poolHtml(true)}<h3 style="margin-top:14px">선택 순서</h3>${orderHtml()}`}
  if(S.phase==='done'){ctl=`<button id="hCopy" class="go">팀별 결과 복사</button><button id="hUndo">마지막 선택 되돌리기</button>`;mid=`<p class="big-msg">경매 종료</p><pre>${esc(summaryText())}</pre>`}
  if(S.phase==='lobby'&&S.done.length)ctl+=`<button id="hUndo">마지막 선택 되돌리기</button>`;
@@ -266,7 +267,7 @@ function renderLeader(){const me=myTeam();const c=S.cur;
   <p>${ok?`<span class="chip ok">진행자 확인 완료</span> ${sent?ui.sent.a+'P':''}`:sent?'진행자 화면에 전달 중…':''}</p>${poolHtml(false)}`}
  if(S.phase==='review')top=`<p class="big-msg">입찰 마감. 진행자가 순서를 확정하는 중이에요.</p>${poolHtml(false)}`;
  if(S.phase==='pick'){const turn=c.order[c.turn];const my=turn===me;const myK=c.order.indexOf(me);
-  top=`<p><span class="seed">${c.seed}시드</span> 선택 · 내 순서 <b>${myK+1}번째</b>${myInfo&&myInfo.a&&myInfo.a[c.seed]!=null?` (${myInfo.a[c.seed]}P)`:''}</p>${my?`<p class="big-msg">내 차례예요! 데려올 선수를 누르고 확인을 눌러 주세요.</p>`:`<p class="big-msg">${turn+1}팀 ${esc(T()[turn].name)} 선택 중</p>`}
+  top=`<p><span class="seed">${c.seed}시드</span> 선택 · 내 순서 <b>${myK+1}번째</b>${myInfo&&myInfo.a&&myInfo.a[c.seed]!=null?` (${myInfo.a[c.seed]}P)`:''}</p><div class="row" style="justify-content:flex-end"><span class="timer" id="tmr">${c.tEnds?Math.ceil(pleft()/1000):'멈춤'}</span></div>${my?`<p class="big-msg">내 차례예요! ${S.pdur||10}초 안에 고르지 않으면 남은 선수 중 무작위로 정해져요.</p>`:`<p class="big-msg">${turn+1}팀 ${esc(T()[turn].name)} 선택 중</p>`}
   ${poolHtml(my)}${my&&ui.sel?`<div class="row" style="margin-top:10px"><button class="go big" id="lPick">${esc(ui.sel)} 데려오기</button></div>`:''}<h3 style="margin-top:14px">선택 순서</h3>${orderHtml()}`}
  if(S.phase==='done')top=`<p class="big-msg">경매 종료</p><pre>${esc(summaryText())}</pre>`;
  const mine=`<section><h2>${me+1}팀 ${esc(t.name)} <span class="pts">${myP}P</span></h2><ul class="rs">${SEEDS.map(s=>`<li><span>${s}시드</span><span>${esc(S.ro[me][s]||'-')}${S.ro[me][s]&&myInfo&&myInfo.a&&myInfo.a[s]!=null?' · '+myInfo.a[s]+'P':''}</span></li>`).join('')}</ul></section>`;
@@ -286,17 +287,18 @@ function render(){
 }
 let owner=false,lastKey='';
 async function loadHost(){let v=null;try{if(myId){const sn=await db.doc('data/users/'+myId+'/host').get();if(sn.exists)v=JSON.parse(sn.data().s)}}catch(e){}if(!v){try{v=JSON.parse(localStorage.getItem(LS+'-full'))}catch(e){}}clearTimeout(slow);S=v;render()}
-function loop(){clearInterval(tick);tick=setInterval(()=>{if(!S||S.phase!=='bid')return;const el=$('tmr');if(el)el.textContent=Math.ceil(left()/1000);if(isHost&&left()<=0)closeBid()},250)}
+function loop(){clearInterval(tick);tick=setInterval(()=>{if(!S)return;const el=$('tmr');if(S.phase==='bid'){if(el)el.textContent=Math.ceil(left()/1000);if(isHost&&left()<=0)closeBid()}else if(S.phase==='pick'){if(el)el.textContent=S.cur.tEnds?Math.ceil(pleft()/1000):'멈춤';if(isHost&&!ui.paused&&S.cur.tEnds&&pleft()<=0){const av=pool().filter(p=>takenBy(S.cur.seed,p.name)==null);if(av.length){const pk=av[Math.floor(Math.random()*av.length)];doPick(S.cur.order[S.cur.turn],pk.name,true);flash(`시간 초과: ${pk.name} 자동 선택`)}}}},250)}
 
 // ---------- events ----------
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
  if(id==='mkRoom'){const a=new Uint8Array(10);crypto.getRandomValues(a);const c='seedauc'+[...a].map(x=>(x%36).toString(36)).join('');try{localStorage.setItem('sa-'+c+'-owner','1');localStorage.setItem(LS,'1')}catch(_){}location.search='?r='+c;return}
  if(id==='cpLink'){const u=location.origin+location.pathname+'?r='+window.AUC_CODE;navigator.clipboard.writeText(u).then(()=>{b.textContent='복사됨'},()=>{b.textContent='길게 눌러 복사'});return}
- if(id==='hNew'){ui.dur=Math.max(5,+$('tDur').value||20);ui.setup=false;return newState()}
+ if(id==='hNew'){ui.dur=Math.max(5,+$('tDur').value||20);ui.pdur=Math.max(3,+$('tPdur').value||10);ui.setup=false;return newState()}
  if(id==='hCancelSetup'){ui.setup=false;return render()}
  if(id==='hSetup'){ui.setup=true;return render()}
  if(id==='hAuto'){ui.ptsEdited=false;return ptsTable()}
  if(id==='hReveal')return revealSeed();
+ if(id==='hPause'){ui.paused=!ui.paused;if(S.cur)S.cur.tEnds=ui.paused?null:Date.now()+(S.pdur||10)*1000;return commit()}
  if(id==='hStart')return startBid();
  if(id==='hClose')return closeBid();
  if(id==='hConfirm')return confirmBids();
@@ -321,7 +323,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bidIn
 function onState(sn){if(isHost)return;if(sn.metadata&&sn.metadata.fromCache&&!sn.exists)return;clearTimeout(slow);
  if(!sn.exists){S=null;render();return}const v=sn.data();let ns=null;try{ns=JSON.parse(v.s)}catch(e){}if(!ns)return;
  if(isHost)return;
- const prevSeed=S&&S.cur&&S.cur.r,prevTurn=S&&S.cur&&S.cur.turn,prevPhase=S&&S.phase;S=ns;if(S.cur&&S.phase==='bid'){const cap=(S.dur||20)*1000;dl=Date.now()+Math.max(0,Math.min(cap,(S.cur.endsAt||0)-(S.now||0)))}
+ const prevSeed=S&&S.cur&&S.cur.r,prevTurn=S&&S.cur&&S.cur.turn,prevPhase=S&&S.phase;S=ns;if(S.cur&&S.phase==='pick'&&S.cur.tEnds){const cap=(S.pdur||10)*1000;pdl=Date.now()+Math.max(0,Math.min(cap,S.cur.tEnds-(S.now||0)))}if(S.cur&&S.phase==='bid'){const cap=(S.dur||20)*1000;dl=Date.now()+Math.max(0,Math.min(cap,(S.cur.endsAt||0)-(S.now||0)))}
  if(S.cur&&(S.cur.r!==prevSeed||S.phase!==prevPhase)){ui.sel=null;if(S.phase==='bid'&&prevPhase!=='bid')ui.draftBid=''}
  if(S.cur&&S.cur.turn!==prevTurn){ui.sel=null;if(!isHost&&pres.pick)setPres({pick:null})}
  if(S.phase!=='bid'&&pres.bid&&!isHost)setPres({bid:null});
