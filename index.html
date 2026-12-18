@@ -225,6 +225,25 @@ function poolHtml(pickable){const c=S.cur;if(!c)return'';return`<div class="pool
  return`<div class="pl ${tb!=null?'taken':''}">${esc(p.name)}<small>${esc(buT(p.bu))}${tb!=null?` → ${tb+1}팀`:''}</small></div>`}).join('')}</div>`}
 function orderHtml(){const c=S.cur;if(!c||!c.order)return'';const H=true;const why=H?tieWhy(c.amt,c.order):{};return`<ol class="ord">${c.order.map((i,k)=>`<li class="${k===c.turn&&S.phase==='pick'?'now':k<c.turn?'did':''}"><b>${k+1}</b><span>${i+1}팀 ${esc(T()[i].name)}${why[i]?` <span class="chip">${why[i]}</span>`:''}</span>${H?`<span class="pts">${c.amt[i]}P</span>`:'<span></span>'}<span>${esc(S.ro[i][c.seed]||'')}</span></li>`).join('')}</ol>`}
 function pubSummary(){return T().map((t,i)=>`[${i+1}팀] ${t.name}(${buT(t.bu)})\n`+SEEDS.map(s=>`  ${s}시드: ${S.ro[i][s]||'-'}`).join('\n')).join('\n\n')}
+function resRows(){return T().map((t,i)=>({no:i+1,pts:t.pts,cells:[{n:t.name,b:t.bu},...SEEDS.map(s=>{const n=S.ro[i][s];const p=n?S.pool[s].find(x=>x.name===n):null;return{n:n||'-',b:p?p.bu:''}})]}))}
+const bShort=b=>b===''||b==null?'':isNaN(parseFloat(b))?b:b;
+function kakaoText(){return'🏓 시드 경매 결과\n'+resRows().map(r=>`${r.no}팀 ${r.cells.map(c=>c.b!==''?`${c.n}(${bShort(c.b)})`:c.n).join(' ')}`).join('\n')}
+function bColor(b){const n=buN(b);if(n===99)return'#dff3e4';const h=[350,20,40,55,90,150,185,205,225,255,280,310][(Math.round(n)+1+12)%12];return`hsl(${h} 75% 88%)`}
+function drawRes(mode){const R=resRows(),F='"Gothic A1","Malgun Gothic",sans-serif',sc=2;const cw=mode==='h'?92:96,ch=30,lw=mode==='h'?52:46,th=44,hh=28;
+ const cols=mode==='h'?R.length:5,rows=mode==='h'?5:R.length;const W=lw+cols*cw+2,H=th+hh+rows*ch+2;
+ const cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;const g=cv.getContext('2d');g.scale(sc,sc);
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#1f5fa8';g.fillRect(0,0,W,th);g.fillStyle='#fff';g.font=`800 18px ${F}`;g.textBaseline='middle';g.fillText('시드 경매 결과',12,th/2);
+ const labels=['팀장','2시드','3시드','4시드','5시드'];g.font=`700 13px ${F}`;
+ const box=(x,y,w,h,fill,txt,bold,col)=>{g.fillStyle=fill;g.fillRect(x,y,w,h);g.strokeStyle='#c9d3e1';g.lineWidth=1;g.strokeRect(x+.5,y+.5,w,h);g.fillStyle=col||'#0f1c33';g.font=`${bold?800:600} 13px ${F}`;g.textAlign='center';let t=txt;while(g.measureText(t).width>w-6&&t.length>1)t=t.slice(0,-1);g.fillText(t,x+w/2,y+h/2+1);g.textAlign='left'};
+ box(0,th,lw,hh,'#174a85',mode==='h'?'':'팀',1,'#fff');
+ for(let k=0;k<cols;k++)box(lw+k*cw,th,cw,hh,'#174a85',mode==='h'?`${R[k].no}팀`:labels[k],1,'#fff');
+ for(let r=0;r<rows;r++){box(0,th+hh+r*ch,lw,ch,'#eef3fb',mode==='h'?labels[r]:`${R[r].no}`,1);
+  for(let k=0;k<cols;k++){const c=mode==='h'?R[k].cells[r]:R[r].cells[k];box(lw+k*cw,th+hh+r*ch,cw,ch,c.n==='-'?'#fff':bColor(c.b),c.b!==''?`${c.n}(${bShort(c.b)})`:c.n,r===0&&mode==='h'||k===0&&mode!=='h')}}
+ return cv.toDataURL('image/png')}
+function resHtml(){return`<div class="row"><button class="go" id="rImgH">가로 표 이미지</button><button class="go" id="rImgV">세로 표 이미지</button><button id="rTxt">톡방용 텍스트 복사</button></div>
+ <p class="note">이미지를 길게 눌러 저장하거나 ‘공유’로 카톡에 바로 보낼 수 있어요.</p><div id="resImg" style="margin-top:10px"></div><pre id="resTxt">${esc(kakaoText())}</pre>`}
+async function showImg(mode){const url=drawRes(mode);const box=$('resImg');if(!box)return;box.innerHTML=`<img alt="경매 결과 표" src="${url}" style="max-width:100%;border:1px solid var(--line);border-radius:8px"><div class="row" style="margin-top:8px"><a href="${url}" download="시드경매결과.png" style="font-weight:700">이미지 내려받기</a><button id="rShare">공유</button></div>`;ui.resMode=mode}
+async function shareImg(){try{const url=drawRes(ui.resMode||'h');const blob=await (await fetch(url)).blob();const f=new File([blob],'시드경매결과.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'시드 경매 결과'})}else flash('이 기기에서는 공유가 안 돼요. 이미지를 길게 눌러 저장해 주세요.')}catch(e){}}
 function summaryText(){return T().map((t,i)=>`[${i+1}팀] ${t.name}(${buT(t.bu)}) 남은 ${t.pts}P\n`+SEEDS.map(s=>`  ${s}시드: ${S.ro[i][s]||'-'}${amtOf(i,s)?' ('+amtOf(i,s)+')':''}`).join('\n')).join('\n\n')}
 
 function renderHost(){const c=S?S.cur:null;
@@ -246,7 +265,7 @@ function renderHost(){const c=S?S.cur:null;
   <p class="note">늦게 냈거나 튕긴 팀장의 금액은 여기서 직접 고치면 돼요. 동점이면 부수가 낮은 팀장(숫자가 큰 쪽) → 남은 포인트가 적은 팀 → 무작위 추첨 순서로 앞섭니다.</p>`}
  if(S.phase==='pick'){const i=c.order[c.turn];ctl=`<span class="big-msg">${i+1}팀 ${esc(T()[i].name)} 선택 차례</span><span class="timer" id="tmr">${S.cur.tEnds?Math.ceil(pleft()/1000):'멈춤'}</span><button id="hPause">${ui.paused?'시간 다시 흐르게':'시간 멈춤'}</button><button id="hUndo">${c.turn?'선택 1개 되돌리기':'입찰 결과로 돌아가기'}</button>`;
   mid=`<p>${c.r}라운드 <span class="seed">${c.seed}시드</span> · 팀장이 폰에서 고르거나, 진행자가 이름을 두 번 눌러 대신 고를 수 있어요.</p>${poolHtml(true)}<h3 style="margin-top:14px">선택 순서</h3>${orderHtml()}`}
- if(S.phase==='done'){ctl=`<button id="hCopy" class="go">팀별 결과 복사</button><button id="hUndo">마지막 선택 되돌리기</button>`;mid=`<p class="big-msg">경매 종료</p><pre>${esc(summaryText())}</pre>`}
+ if(S.phase==='done'){ctl=`<button id="hCopy">상세 결과 복사</button><button id="hUndo">마지막 선택 되돌리기</button>`;mid=`<p class="big-msg">경매 종료</p>${resHtml()}`}
  if(S.phase==='lobby'&&S.done.length)ctl+=`<button id="hUndo">마지막 선택 되돌리기</button>`;
  return`<section><div class="row" style="justify-content:space-between">${ctl}</div><p class="warn" id="flash"></p></section>
  <div class="hostgrid"><section>${mid}</section><section><h2>팀 현황</h2>${teamCards({host:true})}
@@ -269,7 +288,7 @@ function renderLeader(){const me=myTeam();const c=S.cur;
  if(S.phase==='pick'){const turn=c.order[c.turn];const my=turn===me;const myK=c.order.indexOf(me);
   top=`<p><span class="seed">${c.seed}시드</span> 선택 · 내 순서 <b>${myK+1}번째</b>${myInfo&&myInfo.a&&myInfo.a[c.seed]!=null?` (${myInfo.a[c.seed]}P)`:''}</p><div class="row" style="justify-content:flex-end"><span class="timer" id="tmr">${c.tEnds?Math.ceil(pleft()/1000):'멈춤'}</span></div>${my?`<p class="big-msg">내 차례예요! ${S.pdur||10}초 안에 고르지 않으면 남은 선수 중 무작위로 정해져요.</p>`:`<p class="big-msg">${turn+1}팀 ${esc(T()[turn].name)} 선택 중</p>`}
   ${poolHtml(my)}${my&&ui.sel?`<div class="row" style="margin-top:10px"><button class="go big" id="lPick">${esc(ui.sel)} 데려오기</button></div>`:''}<h3 style="margin-top:14px">선택 순서</h3>${orderHtml()}`}
- if(S.phase==='done')top=`<p class="big-msg">경매 종료</p><pre>${esc(summaryText())}</pre>`;
+ if(S.phase==='done')top=`<p class="big-msg">경매 종료</p>${resHtml()}`;
  const mine=`<section><h2>${me+1}팀 ${esc(t.name)} <span class="pts">${myP}P</span></h2><ul class="rs">${SEEDS.map(s=>`<li><span>${s}시드</span><span>${esc(S.ro[me][s]||'-')}${S.ro[me][s]&&myInfo&&myInfo.a&&myInfo.a[s]!=null?' · '+myInfo.a[s]+'P':''}</span></li>`).join('')}</ul></section>`;
  const pts=`<section><h2>팀별 명단</h2>${teamCards()}</section>`;
  return`<section>${top}<p class="warn" id="flash"></p></section>${mine}${pts}`}
@@ -283,7 +302,7 @@ function render(){
  let h;if(isHost)h=renderHost();else if(!S||S.phase==='setup')h=`<section><p class="big-msg">진행자가 아직 경매를 열지 않았어요.</p><p class="note">이 화면을 켜 두면 열리는 즉시 바뀝니다.</p></section>${owner?'<section><button class="go big" id="beHost">이 기기를 진행자 화면으로</button></section>':''}`;
  else h=renderLeader()+(owner?'<section><button id="beHost">이 기기를 진행자 화면으로</button></section>':'');
  if(!window.AUC_CODE)h=landing();else if(isHost)h=hostLink()+h;
- $('app').innerHTML=h;if($('ptsBox'))ptsTable();
+ $('app').innerHTML=h;if($('ptsBox'))ptsTable();if($('resImg'))showImg(ui.resMode||'h');
 }
 let owner=false,lastKey='';
 async function loadHost(){let v=null;try{if(myId){const sn=await db.doc('data/users/'+myId+'/host').get();if(sn.exists)v=JSON.parse(sn.data().s)}}catch(e){}if(!v){try{v=JSON.parse(localStorage.getItem(LS+'-full'))}catch(e){}}clearTimeout(slow);S=v;render()}
@@ -298,13 +317,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(id==='hSetup'){ui.setup=true;return render()}
  if(id==='hAuto'){ui.ptsEdited=false;return ptsTable()}
  if(id==='hReveal')return revealSeed();
+ if(id==='rImgH')return showImg('h');
+ if(id==='rImgV')return showImg('v');
+ if(id==='rShare')return shareImg();
+ if(id==='rTxt'){navigator.clipboard.writeText(kakaoText()).then(()=>flash('복사했어요. 톡방에 붙여 넣으세요.'),()=>flash('복사가 막혔어요. 아래 글을 길게 눌러 복사하세요.'));return}
  if(id==='hPause'){ui.paused=!ui.paused;if(S.cur)S.cur.tEnds=ui.paused?null:Date.now()+(S.pdur||10)*1000;return commit()}
  if(id==='hStart')return startBid();
  if(id==='hClose')return closeBid();
  if(id==='hConfirm')return confirmBids();
  if(id==='hUndo')return S.phase==='pick'&&S.cur.turn===0?undoBids():undoPick();
  if(id==='hPts'){document.querySelectorAll('[data-pt]').forEach(x=>{const i=+x.dataset.pt;const v=Math.max(0,Math.floor(+x.value||0));T()[i].pts=v;if(S.cur&&S.phase!=='pick'&&S.phase!=='lobby'&&S.phase!=='done')S.cur.before[i]=v});document.activeElement.blur();return commit()}
- if(id==='hCopy'){navigator.clipboard.writeText(summaryText()).then(()=>flash('복사했어요.'),()=>flash('복사가 막혔어요. 위 내용을 직접 선택해 복사하세요.'));return}
+ if(id==='hCopy'){navigator.clipboard.writeText(kakaoText()).then(()=>flash('복사했어요.'),()=>flash('복사가 막혔어요. 위 내용을 직접 선택해 복사하세요.'));return}
  if(id==='hLeader'){try{localStorage.removeItem(LS)}catch(_){}location.reload();return}
  if(id==='beHost'){try{localStorage.setItem(LS,'1')}catch(_){}isHost=true;S=null;return loadHost().then(()=>{if(S&&S.teams)hostKeys().then(pk=>{if(pk&&JSON.stringify(pk)!==JSON.stringify(S.pk)){S.pk=pk;commit()}})})}
  if(b.dataset.px!=null){const i=+b.dataset.px;const el=$('px'+i);const a=Math.floor(+el.value);if(!(a>=0)||a>S.cur.before[i])return flash(`${i+1}팀: 0~${S.cur.before[i]} 사이로 적어 주세요.`);priv[S.cur.r]=priv[S.cur.r]||{};priv[S.cur.r][i]=a;savePriv();S.cur.sub[i]=1;S.cur.proxy=S.cur.proxy||{};S.cur.proxy[i]=1;el.value='';flash(`${i+1}팀 ${a}P 입력했어요.`);if(T().every((t,k)=>S.cur.sub[k]))return closeBid();return commit()}
