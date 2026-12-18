@@ -61,7 +61,11 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:8px 10px
 .warn{color:var(--red);font-weight:700}
 .big-msg{font-size:22px;font-weight:800}
 pre{white-space:pre-wrap;background:var(--bg);border-radius:6px;padding:12px;font-size:14px}
-@media(max-width:860px){.hostgrid{grid-template-columns:minmax(0,1fr)}}
+.hoststack{display:grid;gap:18px}
+.teams.t5{grid-template-columns:repeat(5,minmax(0,1fr))}
+body{transition:background-color .4s}section{transition:background-color .4s}
+body.myturn{background:#fdeaea}body.myturn section{background:#fff7f7}
+@media(max-width:860px){.hostgrid{grid-template-columns:minmax(0,1fr)}.teams.t5{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}}
 </style></head><body>
 <header><div class="in"><h1>🏓 시드 경매 🏓</h1><div class="ph" id="ph">연결 중…</div></div></header>
 <main id="app"><section><p class="big-msg">불러오는 중…</p><p class="note">10초 넘게 이 화면이면 인터넷 연결을 확인하고 새로고침해 주세요.</p></section></main>
@@ -218,7 +222,7 @@ async function sendBid(){const i=myTeam();const a=Math.floor(+$('bidIn').value);
  const x=await seal({a,r:S.cur.r,t:i,n:Math.random()});ui.sent={r:S.cur.r,a};setPres({bid:{r:S.cur.r,x}});flash('');render()}
 
 // ---------- render ----------
-function teamCards(opts={}){const c=S.cur;const me=myTeam();return`<div class="teams">${T().map((t,i)=>{const turn=S.phase==='pick'&&c&&c.order&&c.order[c.turn]===i;
+function teamCards(opts={}){const c=S.cur;const me=myTeam();return`<div class="teams${opts.host?' t5':''}">${T().map((t,i)=>{const turn=S.phase==='pick'&&c&&c.order&&c.order[c.turn]===i;
  const on=S.claims[i]&&live.has(S.claims[i]);
  return`<div class="tm ${turn?'turn':''} ${me===i?'me':''}"><h3><span>${i+1}팀 ${esc(t.name)}</span><span class="pts">${t.pts}</span></h3>
  <div class="note">${esc(buT(t.bu))}${opts.host?` · <span class="dot ${on?'on':''}"></span>${S.claims[i]?(on?'접속':'접속 끊김'):'미접속'}${S.claims[i]?` <button data-un="${i}" style="min-height:32px;padding:0 8px;font-size:13px">해제</button>`:''}`:''}${opts.host&&S.phase==='bid'?` · ${c.sub[i]?'<span class="chip ok">제출</span>':'<span class="chip">대기</span>'}`:''}</div>
@@ -273,7 +277,7 @@ function renderHost(){const c=S?S.cur:null;
  if(S.phase==='done'){ctl=`<button id="hCopy">상세 결과 복사</button><button id="hUndo">마지막 선택 되돌리기</button>`;mid=`<p class="big-msg">경매 종료</p>${resHtml()}`}
  if(S.phase==='lobby'&&S.done.length)ctl+=`<button id="hUndo">마지막 선택 되돌리기</button>`;
  return`<section><div class="row" style="justify-content:space-between">${ctl}</div><p class="warn" id="flash"></p></section>
- <div class="hostgrid"><section>${mid}</section><section><h2>팀 현황</h2>${teamCards({host:true})}
+ <div class="hoststack"><section>${mid}</section><section><h2>팀 현황</h2>${teamCards({host:true})}
  <details style="margin-top:12px"><summary>포인트 조정 · 설정</summary><div style="display:grid;gap:6px;margin-top:8px">${T().map((t,i)=>`<div class="row"><span style="flex:1">${i+1}팀 ${esc(t.name)}</span><input class="bidin" type="number" data-pt="${i}" value="${t.pts}" aria-label="${i+1}팀 포인트"></div>`).join('')}
  <button id="hPts">포인트 저장</button><button id="hSetup">경매 설정 다시 하기</button><button id="hReset">경매 초기화</button><button id="hLeader">이 기기를 팀장 화면으로</button></div></details></section></div>`}
 
@@ -306,6 +310,7 @@ function render(){
  const key=S?[S.phase,S.cur&&S.cur.r,S.cur&&S.cur.turn,isHost,ui.setup].join('|'):'';if(ae&&(aid==='bidIn'||bv!=null||pv!=null||/^t[A-Z]/.test(aid||''))&&key===lastKey)return;lastKey=key;
  let h;if(isHost)h=renderHost();else if(!S||S.phase==='setup')h=`<section><p class="big-msg">진행자가 아직 경매를 열지 않았어요.</p><p class="note">이 화면을 켜 두면 열리는 즉시 바뀝니다.</p></section>${owner?'<section><button class="go big" id="beHost">이 기기를 진행자 화면으로</button></section>':''}`;
  else h=renderLeader()+(owner?'<section><button id="beHost">이 기기를 진행자 화면으로</button></section>':'');
+ document.body.classList.toggle('myturn',!isHost&&!!S&&S.phase==='pick'&&!!S.cur&&!!S.cur.order&&myTeam()!=null&&S.cur.order[S.cur.turn]===myTeam());
  if(!window.AUC_CODE)h=landing();else if(isHost)h=hostLink()+h;
  $('app').innerHTML=h;if($('ptsBox'))ptsTable();if($('resImg'))showImg(ui.resMode||'h');
 }
