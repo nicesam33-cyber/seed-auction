@@ -229,8 +229,8 @@ function resRows(){return T().map((t,i)=>({no:i+1,pts:t.pts,cells:[{n:t.name,b:t
 const bShort=b=>b===''||b==null?'':isNaN(parseFloat(b))?b:b;
 function kakaoText(){return'🏓 시드 경매 결과\n'+resRows().map(r=>`${r.no}팀 ${r.cells.map(c=>c.b!==''?`${c.n}(${bShort(c.b)})`:c.n).join(' ')}`).join('\n')}
 function bColor(b){const n=buN(b);if(n===99)return'#dff3e4';const h=[350,20,40,55,90,150,185,205,225,255,280,310][(Math.round(n)+1+12)%12];return`hsl(${h} 75% 88%)`}
-const THEMES={pink:{name:'연분홍',t:'#ffd6e0',h:'#ffe9ef',tx:'#5a1a2e'},red:{name:'연빨강',t:'#ffb8b8',h:'#ffdede',tx:'#5c1111'},white:{name:'흰색',t:'#ffffff',h:'#f4f5f7',tx:'#1b1b1b'}};
-function drawRes(mode,thm){const TH=THEMES[thm||ui.resTheme||'pink'];const R=resRows(),F='"Gothic A1","Malgun Gothic",sans-serif',sc=2;const cw=mode==='h'?92:96,ch=30,lw=mode==='h'?52:46,th=44,hh=28;
+const THEMES={white:{name:'흰색',t:'#ffffff',h:'#f4f5f7',tx:'#1b1b1b'},pink:{name:'연분홍',t:'#ffd6e0',h:'#ffe9ef',tx:'#5a1a2e'},red:{name:'연빨강',t:'#ffb8b8',h:'#ffdede',tx:'#5c1111'}};
+function drawRes(mode,thm){const TH=THEMES[thm||ui.resTheme||'white'];const R=resRows(),F='"Gothic A1","Malgun Gothic",sans-serif',sc=2;const cw=mode==='h'?92:96,ch=30,lw=mode==='h'?52:46,th=44,hh=28;
  const cols=mode==='h'?R.length:5,rows=mode==='h'?5:R.length;const W=lw+cols*cw+2,H=th+hh+rows*ch+2;
  const cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;const g=cv.getContext('2d');g.scale(sc,sc);
  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=TH.t;g.fillRect(0,0,W,th);g.strokeStyle='#c9d3e1';g.strokeRect(.5,.5,W-1,th);g.fillStyle=TH.tx;g.font=`800 18px ${F}`;g.textBaseline='middle';g.fillText('시드 경매 결과',12,th/2);
@@ -305,7 +305,7 @@ function render(){
  if(!window.AUC_CODE)h=landing();else if(isHost)h=hostLink()+h;
  $('app').innerHTML=h;if($('ptsBox'))ptsTable();if($('resImg'))showImg(ui.resMode||'h');
 }
-let owner=false,lastKey='';try{ui.resTheme=localStorage.getItem('sa-theme')||'pink'}catch(e){}
+let owner=false,lastKey='';try{ui.resTheme=localStorage.getItem('sa-theme2')||'white'}catch(e){}
 async function loadHost(){let v=null;try{if(myId){const sn=await db.doc('data/users/'+myId+'/host').get();if(sn.exists)v=JSON.parse(sn.data().s)}}catch(e){}if(!v){try{v=JSON.parse(localStorage.getItem(LS+'-full'))}catch(e){}}clearTimeout(slow);S=v;render()}
 function loop(){clearInterval(tick);tick=setInterval(()=>{if(!S)return;const el=$('tmr');if(S.phase==='bid'){if(el)el.textContent=Math.ceil(left()/1000);if(isHost&&left()<=0)closeBid()}else if(S.phase==='pick'){if(el)el.textContent=S.cur.tEnds?Math.ceil(pleft()/1000):'멈춤';if(isHost&&!ui.paused&&S.cur.tEnds&&pleft()<=0){const av=pool().filter(p=>takenBy(S.cur.seed,p.name)==null);if(av.length){const pk=av[Math.floor(Math.random()*av.length)];doPick(S.cur.order[S.cur.turn],pk.name,true);flash(`시간 초과: ${pk.name} 자동 선택`)}}}},250)}
 
@@ -321,7 +321,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(id==='rImgH')return showImg('h');
  if(id==='rImgV')return showImg('v');
  if(id==='rShare')return shareImg();
- if(b.dataset.th){ui.resTheme=b.dataset.th;try{localStorage.setItem('sa-theme',b.dataset.th)}catch(_){}return showImg(ui.resMode||'h')}
+ if(b.dataset.th){ui.resTheme=b.dataset.th;try{localStorage.setItem('sa-theme2',b.dataset.th)}catch(_){}return showImg(ui.resMode||'h')}
  if(id==='rTxt'){navigator.clipboard.writeText(kakaoText()).then(()=>flash('복사했어요. 톡방에 붙여 넣으세요.'),()=>flash('복사가 막혔어요. 아래 글을 길게 눌러 복사하세요.'));return}
  if(id==='hPause'){ui.paused=!ui.paused;if(S.cur)S.cur.tEnds=ui.paused?null:Date.now()+(S.pdur||10)*1000;return commit()}
  if(id==='hStart')return startBid();
