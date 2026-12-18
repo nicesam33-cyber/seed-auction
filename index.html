@@ -195,6 +195,7 @@ function undoBids(){if(S.phase!=='pick'||S.cur.turn>0)return;T().forEach((t,i)=>
 // host: read leaders' presence
 async function onPresence(peers){if(!isHost||!S||!S.claims)return;let ch=false;
  for(const p of peers){if(p.sameTab)continue;const pr=p.presence||{};const key=p.by||p.peer;const t=pr.team;
+  if(pr.leave){const was=Object.keys(S.claims).find(k=>S.claims[k]===key);if(was!=null){delete S.claims[was];if(S.lpk)delete S.lpk[was];ch=true}}
   if(Number.isInteger(t)&&t>=0&&t<T().length&&!S.claims[t]&&!Object.values(S.claims).includes(key)){S.claims[t]=key;ch=true}
   const mine=Object.keys(S.claims).find(k=>S.claims[k]===key);if(mine==null)continue;const i=+mine;S.lpk=S.lpk||{};if(pr.pk&&JSON.stringify(S.lpk[i])!==JSON.stringify(pr.pk)){S.lpk[i]=pr.pk;ch=true}
   if(S.phase==='bid'&&pr.bid&&pr.bid.r===S.cur.r){const v=await unseal(pr.bid.x);if(v&&v.r===S.cur.r&&v.t===i){const a=Math.floor(+v.a);if(a>=0&&a<=S.cur.before[i]){priv[S.cur.r]=priv[S.cur.r]||{};if(priv[S.cur.r][i]!==a){priv[S.cur.r][i]=a;savePriv()}if(!S.cur.sub[i]){S.cur.sub[i]=1;ch=true}}}}
@@ -290,7 +291,7 @@ function renderLeader(){const me=myTeam();const c=S.cur;
   top=`<p><span class="seed">${c.seed}시드</span> 선택 · 내 순서 <b>${myK+1}번째</b>${myInfo&&myInfo.a&&myInfo.a[c.seed]!=null?` (${myInfo.a[c.seed]}P)`:''}</p><div class="row" style="justify-content:flex-end"><span class="timer" id="tmr">${c.tEnds?Math.ceil(pleft()/1000):'멈춤'}</span></div>${my?`<p class="big-msg">내 차례예요! ${S.pdur||10}초 안에 고르지 않으면 남은 선수 중 무작위로 정해져요.</p>`:`<p class="big-msg">${turn+1}팀 ${esc(T()[turn].name)} 선택 중</p>`}
   ${poolHtml(my)}${my&&ui.sel?`<div class="row" style="margin-top:10px"><button class="go big" id="lPick">${esc(ui.sel)} 데려오기</button></div>`:''}<h3 style="margin-top:14px">선택 순서</h3>${orderHtml()}`}
  if(S.phase==='done')top=`<p class="big-msg">경매 종료</p>${resHtml()}`;
- const mine=`<section><h2>${me+1}팀 ${esc(t.name)} <span class="pts">${myP}P</span></h2><ul class="rs">${SEEDS.map(s=>`<li><span>${s}시드</span><span>${esc(S.ro[me][s]||'-')}${S.ro[me][s]&&myInfo&&myInfo.a&&myInfo.a[s]!=null?' · '+myInfo.a[s]+'P':''}</span></li>`).join('')}</ul></section>`;
+ const mine=`<section><h2>${me+1}팀 ${esc(t.name)} <span class="pts">${myP}P</span> <button id="lLeave" style="min-height:30px;padding:0 10px;font-size:13px;float:right">팀 바꾸기</button></h2><ul class="rs">${SEEDS.map(s=>`<li><span>${s}시드</span><span>${esc(S.ro[me][s]||'-')}${S.ro[me][s]&&myInfo&&myInfo.a&&myInfo.a[s]!=null?' · '+myInfo.a[s]+'P':''}</span></li>`).join('')}</ul></section>`;
  const pts=`<section><h2>팀별 명단</h2>${teamCards()}</section>`;
  return`<section>${top}<p class="warn" id="flash"></p></section>${mine}${pts}`}
 
@@ -335,7 +336,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.px!=null){const i=+b.dataset.px;const el=$('px'+i);const a=Math.floor(+el.value);if(!(a>=0)||a>S.cur.before[i])return flash(`${i+1}팀: 0~${S.cur.before[i]} 사이로 적어 주세요.`);priv[S.cur.r]=priv[S.cur.r]||{};priv[S.cur.r][i]=a;savePriv();S.cur.sub[i]=1;S.cur.proxy=S.cur.proxy||{};S.cur.proxy[i]=1;el.value='';flash(`${i+1}팀 ${a}P 입력했어요.`);if(T().every((t,k)=>S.cur.sub[k]))return closeBid();return commit()}
  if(id==='hReset'){if(!b.dataset.c){b.dataset.c=1;b.textContent='정말 초기화? 한 번 더 누르기';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='경매 초기화'}},4000);return}const keep=S;ui.setup=false;S.phase='lobby';S.done=[];S.cur=null;S.log=[];S.teams.forEach(t=>t.pts=t.start);S.teams.forEach((t,i)=>S.ro[i]={});priv={};savePriv();flash('처음 상태로 초기화했어요. 팀장 접속은 그대로예요.');return commit()}
  if(b.dataset.un!=null){delete S.claims[b.dataset.un];return commit()}
- if(id==='lJoin'){const v=$('lTeam').value;if(v==='')return;setPres(lPub?{team:+v,pk:lPub}:{team:+v});return render()}
+ if(id==='lJoin'){const v=$('lTeam').value;if(v==='')return;setPres(lPub?{team:+v,pk:lPub,leave:0}:{team:+v,leave:0});return render()}
+ if(id==='lLeave'){if(!confirm('지금 팀에서 나가고 다른 팀을 고를까요?'))return;setPres({team:null,leave:Date.now(),bid:null,pick:null});const m=myTeam();if(m!=null&&S.claims)delete S.claims[m];myInfo=null;return render()}
  if(id==='lBid')return sendBid();
  if(id==='lPick'){if(!ui.sel)return;setPres({pick:{r:S.cur.r,name:ui.sel,at:Date.now()}});flash('전달했어요…');return}
  if(b.dataset.p!=null){const n=b.dataset.p;if(isHost){if(ui.sel===n){ui.sel=null;doPick(S.cur.order[S.cur.turn],n)}else{ui.sel=n;render()}}else{ui.sel=ui.sel===n?null:n;render()}}
