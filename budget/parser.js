@@ -134,6 +134,26 @@
       type: income ? '기타수입' : (r && r.type) || lookup(memo.replace(/\s/g, ''), dict(TYPES, book && book.types)) || '기타', memo };
   }
 
+  // 앱이 읽은 결제 알림 {app, pkg, title, text, at}. 결제가 아니면 null
+  function parseNotice(n, book) {
+    const now = new Date(n.at), title = String(n.title || ''), text = String(n.text || ''), raw = title + '\n' + text;
+    if (/광고|쿠폰|이벤트|최대|예정|청구|명세서|인증번호|실패|거절|부족|요청|카드\s*대금|카드값|결제대금/.test(raw)) return null;
+    if (!/승인|결제|출금|입금|이체|송금|사용|취소|보냈|받았/.test(raw)) return null;
+    const drop = s => s.replace(/\[Web발신\]/g, ' ').replace(/(누적|잔액|한도|적립|할인|포인트|캐시백)[^\d\n]*[\d,]+\s*(원|P|점)?/gi, ' ');
+    const body = drop(text), am = body.match(/(\d[\d,]*)\s*원/) || body.match(/(?:출금|입금)\s*(\d[\d,]*)/) || drop(title).match(/(\d[\d,]*)\s*원/);
+    const amount = am ? +am[1].replace(/,/g, '') : 0; if (!amount) return null;
+    const d = takeDate(body.replace(am[0], ' ').replace(/(\d{1,2})[.-](\d{1,2})(?=\s+\d{1,2}:)/, '$1/$2'), now), tm = body.match(/(\d{1,2}):(\d{2})/);
+    const al = []; for (const [k, xs] of Object.entries(BANKS)) for (const x of xs) al.push([k, x]); al.sort((a, b) => b[1].length - a[1].length);
+    const first = s => { let p = 1e9, r = ''; for (const [k, x] of al) { const i = low(s).indexOf(low(x)); if (i >= 0 && i < p) { p = i; r = k; } } return r; };
+    // 가게 이름(예: 현대백화점)을 카드사로 읽지 않도록 제목과 앱 이름을 먼저 봅니다.
+    const account = first(title) || first(n.app || '') || first(body);
+    const memo = d.rest.replace(/\d{1,2}:\d{2}(:\d{2})?/g, ' ').split(/\s+/).map(t => t.replace(/^[^\w가-힣(]+|[^\w가-힣)]+$/g, '').replace(/(에서|에게|님께|님이|님에게)$/, '')).filter(t => t &&
+      !/승인|취소|결제|출금|입금|이체|송금|보냈|받았|일시불|할부|개월|체크|카드|은행|통장|계좌|완료|되었|됐|했어요|했습니다|사용|님$|\*|^원?[을를이가]?$|^[\d,.\-()/\[\]:]+$/.test(t) && !accountOf(t.replace(/[^\w가-힣]|\d/g, ''), null)).join(' ').trim().slice(0, 60);
+    const cancel = /취소|환불/.test(raw), income = !cancel && /입금|받았/.test(raw), r = learned(memo, book);
+    return { kind: income ? 'income' : 'expense', cancel, amount, date: d.date, time: tm ? pad(tm[1]) + ':' + tm[2] : pad(now.getHours()) + ':' + pad(now.getMinutes()),
+      account, to: '', cat: income ? '' : (r && r.cat) || '생활', type: income ? '기타수입' : (r && r.type) || lookup(memo.replace(/\s/g, ''), dict(TYPES, book && book.types)) || '기타', memo, src: n.pkg || '' };
+  }
+
   // 메시지 하나 -> 할 일
   function interpret(text, book, now) {
     text = text.trim(); now = now || new Date();
@@ -204,6 +224,6 @@
     }
     return { do: 'query', from, to, label, kind, filter: f };
   }
-  const api = { interpret, nextDate, parseEntry, parseSms, accountOf, ymd, won, BANKS, CATS, TYPES, INC };
+  const api = { interpret, nextDate, parseEntry, parseSms, parseNotice, accountOf, ymd, won, BANKS, CATS, TYPES, INC };
   if (typeof module !== 'undefined') module.exports = api; else root.Budget = api;
 })(typeof self !== 'undefined' ? self : this);

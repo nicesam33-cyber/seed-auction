@@ -21,6 +21,15 @@ test('카드 문자', () => {
   has(B.interpret('[Web발신]\n신한카드(1234)승인취소 홍*동 8,000원 12/21 10:00 다이소', null, now).items[0], { cancel: true, account: '신한', amount: 8000 });
   A.equal(B.interpret('국민 5만원 입금', null, now).do, 'add');
 });
+test('결제 알림', () => {
+  const at = +new Date(2026, 11, 23, 19, 31), N = (app, title, text) => B.parseNotice({ app, pkg: 'p', title, text, at }, null);
+  has(N('KB Pay', 'KB국민카드 승인', '16,500원 일시불 승인\n현대백화점 12/23 19:30\n누적 1,234,567원'), { amount: 16500, account: '국민', memo: '현대백화점', time: '19:30', kind: 'expense' });
+  has(N('토스', '스타벅스에서 5,600원 결제', '토스뱅크 체크카드 · 잔액 120,000원'), { amount: 5600, account: '토스뱅크', date: '2026-12-23', time: '19:31' });
+  has(N('카카오뱅크', '출금 12,000원', '김밥나라 | 잔액 88,000원'), { amount: 12000, account: '카카오뱅크', memo: '김밥나라', type: '식사' });
+  has(N('신한 SOL뱅크', '입금 안내', '홍길동 50,000원 입금'), { kind: 'income', amount: 50000, account: '신한', memo: '홍길동' });
+  has(N('메시지', '1588-1688', '[Web발신]\n신한카드 승인취소 홍*동 8,000원 12/21 10:00 다이소'), { cancel: true, account: '신한', amount: 8000, date: '2026-12-21' });
+  for (const t of ['(광고) 5,000원 결제하면 쿠폰 증정', '이번 달 카드대금 350,000원 출금', '결제 예정 금액 17,000원', '잔액 부족으로 9,000원 결제 실패', '내일 만나자']) A.equal(N('x', '', t), null, t);
+});
 test('할부', () => {
   const r = B.interpret('노트북 100만원 3개월 할부 신한', null, new Date(2026, 11, 31)).items;
   A.deepEqual(r.map(x => [x.amount, x.date, x.part]), [[333334, '2026-12-31', '1/3'], [333333, '2027-01-31', '2/3'], [333333, '2027-02-28', '3/3']]);

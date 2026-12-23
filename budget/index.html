@@ -60,7 +60,7 @@ const blank=()=>({tx:[],accounts:[],cats:[],types:[],rules:{},budget:{},rec:[],c
 let S=blank(),tab='chat',cur=new Date(),day=B.ymd(new Date()),pend='',editId='';
 const str=v=>typeof v==='string'?v.slice(0,300):'';
 function txClean(x,i){if(!x||!/^\d{4}-\d\d-\d\d$/.test(x.date)||!(x.amount>0)||!['expense','income','transfer'].includes(x.kind))return null;
- const o={id:str(x.id)||uid(),at:+x.at||i||0,kind:x.kind,amount:+x.amount,date:x.date};for(const k of['time','account','to','cat','type','memo','grp','part'])o[k]=str(x[k]);return o}
+ const o={id:str(x.id)||uid(),at:+x.at||i||0,kind:x.kind,amount:+x.amount,date:x.date};for(const k of['time','account','to','cat','type','memo','grp','part','src'])o[k]=str(x[k]);return o}
 function clean(o){ // 백업 파일은 형식을 확인하고 필요한 값만 받습니다.
  if(!o||!Array.isArray(o.tx)||!Array.isArray(o.accounts))throw 0;const s=v=>typeof v==='string'?v.slice(0,300):'',r=blank();
  r.tx=o.tx.map((x,i)=>{const t=txClean(x,i);if(!t)throw 0;return t});
@@ -70,8 +70,9 @@ function clean(o){ // 백업 파일은 형식을 확인하고 필요한 값만 �
  for(const[k,v]of Object.entries(o.rules||{}))r.rules[k]={cat:s(v&&v.cat),type:s(v&&v.type)};
  if(Array.isArray(o.chat))r.chat=o.chat.map(m=>({me:!!m.me,t:s(m.t),ids:(m.ids||[]).map(s),pick:!!m.pick}));return r}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-const HOSTED=!!(window.claude&&claude.use);let ready=!HOSTED,col=null,known=new Map(),busy=false,again=false,failed=false,dl=null;
-if(!HOSTED)try{const v=localStorage.getItem(KEY);if(v)S=clean(JSON.parse(v))}catch(e){try{localStorage.setItem(KEY+'-broken',localStorage.getItem(KEY))}catch(_){}}
+const APP=window.Native||null,HOSTED=!APP&&!!(window.claude&&claude.use);let ready=!HOSTED,col=null,known=new Map(),busy=false,again=false,failed=false,dl=null;
+if(APP){const v=APP.load();if(v)try{S=clean(JSON.parse(v))}catch(e){APP.keepBroken(v)}}
+else if(!HOSTED)try{const v=localStorage.getItem(KEY);if(v)S=clean(JSON.parse(v))}catch(e){try{localStorage.setItem(KEY+'-broken',localStorage.getItem(KEY))}catch(_){}}
 function note(t,retry){$('note').hidden=!t;$('note').innerHTML=t?`<span>${h(t)}</span>${retry?'<button id="retry">다시 저장</button>':''}`:'';if(retry)$('retry').onclick=()=>{note('저장하는 중이에요.');flush()}}
 function ask(t,input,only){return new Promise(ok=>{const d=$('ask');$('askT').textContent=t;$('askI').hidden=!input;$('askI').value='';$('askN').hidden=!!only;d.returnValue='';d.onclose=()=>ok(d.returnValue==='ok'&&(input?$('askI').value:true));d.showModal()})}
 const tell=t=>ask(t,false,true);
@@ -97,7 +98,7 @@ async function flush(){if(!col||!ready)return;if(busy){again=true;return}busy=tr
     for(const[k,v]of Object.entries(f))v===null?known.delete(d+'|'+k):known.set(d+'|'+k,v)}
   }while(again);failed=false;note('')}
  catch(e){failed=true;note('아직 저장하지 못한 내용이 있어요. 창을 닫지 마세요.',true)}finally{busy=false}}
-function save(){S.chat=S.chat.slice(-100);if(HOSTED)return flush();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){note('이 브라우저에 저장하지 못했어요. 자산 화면에서 백업해 주세요.')}}
+function save(){S.chat=S.chat.slice(-100);if(HOSTED)return flush();if(APP){const ok=APP.store(JSON.stringify(S));note(ok?'':'휴대폰에 저장하지 못했어요. 남은 저장 공간을 확인해 주세요.');return ok}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){note('이 브라우저에 저장하지 못했어요. 자산 화면에서 백업해 주세요.')}}
 async function connect(){note('내역을 불러오는 중이에요.');const t=setTimeout(()=>{if(!ready)note('아직 내역을 불러오지 못했어요. 연결을 확인하고 있어요.')},1e4);
  try{const[db,user,d]=await Promise.all(['db','user','downloads'].map(n=>claude.use(n)));dl=d;const id=user&&await user.id();if(!db||!id)throw 0;col=db.collection('data/users/'+id);
   col.onSnapshot(s=>{receive(s);if(ready)clearTimeout(t)},()=>{clearTimeout(t);note('저장 공간과 연결이 끊겼어요. 새로 고쳐 주세요.');ready=false;draw()})}
@@ -106,12 +107,25 @@ const book=()=>S,ym=()=>B.ymd(cur).slice(0,7),inMonth=()=>S.tx.filter(x=>x.date.
 const total=(l,k)=>l.reduce((a,x)=>a+(x.kind===k?x.amount:0),0),byNew=(a,b)=>(b.date+b.time).localeCompare(a.date+a.time);
 const names=(o,x)=>[...new Set([...Object.keys(o).filter(k=>k!=='기타'),...x,'기타'])];
 function needAcc(n){if(n&&!S.accounts.some(a=>a.name===n))S.accounts.push({name:n,open:0})}
-let tick=0;function add(e,grp,id){needAcc(e.account);needAcc(e.to);const x={id:id||uid(),at:Date.now()+(tick=(tick+1)%1000)/1000,kind:e.kind,amount:e.amount,date:e.date,time:e.time||'',account:e.account,to:e.to,cat:e.cat,type:e.type,memo:e.memo,grp:grp||'',part:e.part||''};S.tx.push(x);return x.id}
+let tick=0;function add(e,grp,id){needAcc(e.account);needAcc(e.to);const x={id:id||uid(),at:Date.now()+(tick=(tick+1)%1000)/1000,kind:e.kind,amount:e.amount,date:e.date,time:e.time||'',account:e.account,to:e.to,cat:e.cat,type:e.type,memo:e.memo,grp:grp||'',part:e.part||'',src:e.src||''};S.tx.push(x);return x.id}
 // 날짜가 된 반복 내역을 기록합니다. 며칠 만에 열어도 빠진 회차를 모두 채웁니다.
 function runRec(){const t=B.ymd(new Date()),ids=[];for(const r of S.rec)while(r.next<=t){const id=r.id+'-'+r.next;if(!S.tx.some(x=>x.id===id))ids.push(add({...r,date:r.next,time:''},'',id));r.next=B.nextDate(r,r.next)}if(ids.length){bot(`반복 내역 ${ids.length}건을 기록했어요.`,ids.slice(-10));save()}}
 const when=r=>r.freq==='week'?`매주 ${'일월화수목금토'[r.day]}요일`:r.day===31?'매달 말일':`매달 ${r.day}일`;
 const spent=c=>S.tx.reduce((a,x)=>a+(x.kind==='expense'&&x.date.startsWith(ym())&&(!c||x.cat===c)?x.amount:0),0);
 function warn(items){const m=B.ymd(new Date()).slice(0,7),o=[];for(const c of new Set(['',...items.filter(x=>x.kind==='expense'&&x.date.startsWith(m)).map(x=>x.cat)])){const b=S.budget[c||'전체'];if(!b||!items.some(x=>x.kind==='expense'&&x.date.startsWith(m)))continue;const v=S.tx.reduce((a,x)=>a+(x.kind==='expense'&&x.date.startsWith(m)&&(!c||x.cat===c)?x.amount:0),0);if(v>=b*.8)o.push(v>b?`이번 달 ${c||'전체'} 예산을 ${won(v-b)} 넘었어요.`:`이번 달 ${c||'전체'} 예산이 ${won(b-v)} 남았어요.`)}return o.length?'\n'+o.join('\n'):''}
+// 앱이 모아 둔 결제 알림을 기록합니다. 저장에 성공한 뒤에만 앱 쪽 목록에서 지웁니다.
+const mins=x=>{const[y,m,d]=x.date.split('-'),[a,b]=(x.time||'0:0').split(':');return Date.UTC(y,m-1,d,a,b)/6e4};
+function absorb(){if(!APP||!ready)return;let q;try{q=JSON.parse(APP.pending())}catch(e){return}if(!q.length)return;
+ const ids=[];let dup=0,can=0,miss=0;
+ for(const n of q){const e=B.parseNotice(n,book());if(!e)continue;
+  if(e.cancel){const i=S.tx.findLastIndex(x=>x.kind==='expense'&&x.amount===e.amount&&(!x.account||!e.account||x.account===e.account));if(i>=0){S.tx.splice(i,1);can++}else miss++;continue}
+  // 카드 앱과 문자가 같은 결제를 함께 알리면 한 건만 남깁니다.
+  if(S.tx.some(x=>x.time&&x.kind===e.kind&&x.amount===e.amount&&Math.abs(mins(x)-mins(e))<=3&&(x.src!==e.src||x.memo===e.memo))){dup++;continue}
+  ids.push(add(e))}
+ if(ids.length||can||miss)bot([ids.length&&`결제 알림 ${ids.length}건을 기록했어요.`,can&&`취소된 결제 ${can}건을 지웠어요.`,miss&&`취소 알림 ${miss}건은 맞는 결제를 못 찾았어요.`].filter(Boolean).join('\n')+warn(S.tx.filter(x=>ids.includes(x.id))),ids,S.tx.some(x=>ids.includes(x.id)&&!x.account));
+ if(save())APP.ack(JSON.stringify(q.map(n=>n.id)));if(!$('dlg').open&&!$('main').contains(document.activeElement))draw()}
+window.onNative=()=>{absorb();if(tab==='acc'&&!$('dlg').open&&!$('main').contains(document.activeElement))draw()};
+window.onSaved=ok=>tell(ok?'파일을 저장했어요.':'파일을 저장하지 않았어요.');
 const row=x=>`<button class="tx" data-id="${h(x.id)}"><span>${x.kind==='transfer'?'이체':h([x.cat,x.type].filter(Boolean).join(' · '))}</span><b class="${x.kind==='income'?'inc':''}">${x.kind==='income'?'+':x.kind==='expense'?'−':''}${won(x.amount)}</b><small>${h([x.kind==='transfer'?x.account+' → '+x.to:x.account||'계좌 미지정',x.memo,x.part&&'할부 '+x.part].filter(Boolean).join(' · '))}</small><small>${+x.date.slice(5,7)}/${+x.date.slice(8)} ${h(x.time)}</small></button>`;
 const list=l=>l.length?`<div class="box">${l.map(row).join('')}</div>`:'<p class="mut">내역이 없어요.</p>';
 const bot=(t,ids,pick)=>S.chat.push({t,ids:ids||[],pick:!!pick});
@@ -147,8 +161,10 @@ const V={
   return `<div class="box pad"><h2>내 계좌</h2>${S.accounts.map((a,i)=>`<label class="f">${h(a.name)} · 현재 <b>${won(bal(a))}</b><input data-open="${i}" inputmode="numeric" value="${a.open}" aria-label="${h(a.name)} 시작 잔액"></label>`).join('')||'<p class="mut">챗에 은행 이름을 적으면 저절로 추가돼요.</p>'}<p class="mut">칸에는 기록을 시작할 때의 잔액을 적어 주세요.</p><div class="line"><button class="sec" data-new="accounts">계좌 추가</button><button class="sec" data-new="cats">카테고리 추가</button><button class="sec" data-new="types">유형 추가</button></div></div>
   <div class="box pad"><h2>한 달 예산</h2><div class="two">${['전체',...names(B.CATS,S.cats)].map(c=>`<label class="f">${h(c)}<input data-bud="${h(c)}" inputmode="numeric" placeholder="정하지 않음" value="${S.budget[c]?S.budget[c].toLocaleString():''}"></label>`).join('')}</div><p class="mut">정한 예산은 통계 화면에 나와요.</p></div>
   <div class="box pad"><h2>반복 내역</h2>${S.rec.map(r=>`<div class="rec"><span>${when(r)} · ${h(r.memo||r.type||'이체')}<br><small class="mut">${won(r.amount)} · ${h(r.account||'계좌 미지정')} · 다음 ${+r.next.slice(5,7)}/${+r.next.slice(8)}</small></span><button class="sec del" data-rec="${h(r.id)}">삭제</button></div>`).join('')||'<p class="mut">챗에 “매달 25일 월세 50만원 국민”처럼 적어 주세요.</p>'}</div>
+  ${APP?`<div class="box pad"><h2>결제 알림 자동 기록</h2>${APP.canRead()?'<p><b>켜져 있어요.</b> 카드 앱, 은행 앱, 문자의 결제 알림을 읽어 기록해요.</p>':'<p><b>꺼져 있어요.</b> 아래 버튼을 누르고 목록에서 ‘가계부 결제 알림 읽기’를 켜 주세요.</p>'}<div class="line"><button class="sec" id="acs">알림 접근 설정</button>${APP.canRead()?'':'<button class="sec" id="inf">켜지지 않을 때</button>'}</div>
+  ${JSON.parse(APP.sources()).map(a=>`<label class="line"><input type="checkbox" data-src="${h(a.pkg)}" ${a.on?'checked':''} style="width:22px;height:44px">${h(a.name)}</label>`).join('')}<p class="mut" style="margin-top:10px">결제처럼 보이는 알림을 보낸 앱이 여기에 나와요. 읽지 않을 앱은 꺼 주세요. 이 앱에는 인터넷 권한이 없어 내용을 밖으로 보낼 수 없어요.</p></div>`:''}
   <div class="box pad"><h2>카드·은행 문자 가져오기</h2><p>승인 문자나 입출금 문자를 챗에 붙여넣으면 금액, 날짜, 가맹점을 읽어 기록해요. 여러 개를 한꺼번에 넣어도 됩니다.</p><p class="mut">은행 계좌 자동 연동은 아직 연결되지 않았어요.</p></div>
-  <div class="box pad"><h2>백업</h2><p>${HOSTED?'내역은 내 Claude 계정에 저장돼서, 로그인한 다른 기기에서도 보여요.':'내역은 이 기기의 브라우저에만 저장돼요.'}</p><div class="line"><button class="sec" id="bk">백업 저장</button><label class="sec">백업 불러오기<input id="rs" type="file" accept=".json" hidden></label><button class="sec" id="csv">엑셀용 CSV</button></div></div>`}};
+  <div class="box pad"><h2>백업</h2><p>${HOSTED?'내역은 내 Claude 계정에 저장돼서, 로그인한 다른 기기에서도 보여요.':APP?'내역은 이 휴대폰에만 저장돼요. 앱을 지우면 함께 사라지니 가끔 백업해 주세요.':'내역은 이 기기의 브라우저에만 저장돼요.'}</p><div class="line"><button class="sec" id="bk">백업 저장</button><label class="sec">백업 불러오기<input id="rs" type="file" accept=".json" hidden></label><button class="sec" id="csv">엑셀용 CSV</button></div></div>`}};
 function draw(){if(!ready){$('main').innerHTML='';$('say').hidden=true;return}const l=inMonth();$('month').textContent=`${cur.getFullYear()}년 ${cur.getMonth()+1}월`;$('sum').innerHTML=`<div><span>지출</span><b>${won(total(l,'expense'))}</b></div><div><span>수입</span><b>${won(total(l,'income'))}</b></div>`;
  $('main').innerHTML=V[tab]();$('say').hidden=tab!=='chat';document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('main').scrollTop=tab==='chat'?1e9:0}
 const F=$('edit').elements,opts=(el,a,v)=>{el.innerHTML=[...new Set([...a,v])].map(x=>`<option value="${h(x)}">${h(x||'미지정')}</option>`).join('');el.value=v};
@@ -163,20 +179,23 @@ $('say').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(!t)re
 $('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('say').requestSubmit()}};
 $('nav').onclick=e=>{const t=e.target.dataset.tab;if(t){tab=t;draw()}};
 const go=n=>{cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);day=B.ymd(cur);draw()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
-async function down(name,text,type){if(HOSTED){if(!dl)return tell('이 화면에서는 파일을 저장할 수 없어요.');try{await dl.save({filename:name,data:text})}catch(e){note('파일을 저장하지 않았어요.');setTimeout(()=>{if(!failed)note('')},4000)}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+async function down(name,text,type){if(APP)return APP.saveFile(name,text,type);if(HOSTED){if(!dl)return tell('이 화면에서는 파일을 저장할 수 없어요.');try{await dl.save({filename:name,data:text})}catch(e){note('파일을 저장하지 않았어요.');setTimeout(()=>{if(!failed)note('')},4000)}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
 $('main').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.id)openEdit(d.id);else if(d.day){day=d.day;draw()}
  else if(d.pick){needAcc(d.acc);for(const id of S.chat[d.pick].ids){const x=S.tx.find(t=>t.id===id);if(x&&!x.account)x.account=d.acc}save();draw()}
  else if(d.new){const n=(await ask('이름을 띄어쓰기 없이 적어 주세요.',true)||'').replace(/\s/g,'');if(n){if(d.new==='accounts')needAcc(n);else if(!S[d.new].includes(n))S[d.new].push(n);save();draw()}}
  else if(d.rec){if(await ask('이 반복을 지울까요? 이미 기록된 내역은 남아요.')){S.rec=S.rec.filter(r=>r.id!==d.rec);save();draw()}}
+ else if(b.id==='acs')APP.openAccess();
+ else if(b.id==='inf'){if(await ask('직접 설치한 앱은 안드로이드가 이 설정을 막아 둘 수 있어요. 다음 화면 오른쪽 위 ⋮ 메뉴에서 ‘제한된 설정 허용’을 누른 뒤 다시 켜 주세요. 메뉴가 없으면 알림 접근 설정에서 한 번 켜 보고 다시 오세요.'))APP.openAppInfo()}
  else if(b.id==='bk')down('가계부-백업-'+B.ymd(new Date())+'.json',JSON.stringify(S),'application/json');
  else if(b.id==='csv'){const q=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},K={expense:'지출',income:'수입',transfer:'이체'};down('가계부.csv','\ufeff'+[['날짜','시간','구분','금액','계좌','받는 계좌','카테고리','유형','메모'],...S.tx.slice().sort(byNew).map(x=>[x.date,x.time,K[x.kind],x.amount,x.account,x.to,x.cat,x.type,x.memo])].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')}};
 $('main').onchange=async e=>{const t=e.target;if(t.dataset.open){const n=+t.value.replace(/[,\s원]/g,'');if(Number.isFinite(n))S.accounts[t.dataset.open].open=n;save();draw()}
+ else if(t.dataset.src)APP.setSource(t.dataset.src,t.checked);
  else if(t.dataset.bud){const n=+t.value.replace(/[,\s원]/g,'');if(n>0)S.budget[t.dataset.bud]=n;else delete S.budget[t.dataset.bud];save();draw()}
  else if(t.id==='rs'&&t.files[0]){try{const n=clean(JSON.parse(await t.files[0].text()));if(await ask(`지금 내역 ${S.tx.length}건을 백업의 ${n.tx.length}건으로 바꿀까요?`)){S=n;runRec();save();draw()}}catch(_){tell('가계부 백업 파일이 아니에요.')}}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){const n=S.tx.length;runRec();if(S.tx.length!==n&&!$('dlg').open)draw()}});
 // 새 버전으로 바뀔 때 쓰던 글과 보던 화면을 남깁니다.
-function start(d){if(d&&['chat','cal','stat','acc'].includes(d.tab))tab=d.tab;if(d&&typeof d.text==='string')$('text').value=d.text;if(HOSTED)connect();else runRec();draw()}
+function start(d){if(d&&['chat','cal','stat','acc'].includes(d.tab))tab=d.tab;if(d&&typeof d.text==='string')$('text').value=d.text;if(HOSTED)connect();else{runRec();absorb()}draw()}
 const hot=window.claude&&claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({tab,text:$('text').value}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
 </script></body></html>
