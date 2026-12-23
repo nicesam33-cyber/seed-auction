@@ -21,6 +21,18 @@ test('카드 문자', () => {
   has(B.interpret('[Web발신]\n신한카드(1234)승인취소 홍*동 8,000원 12/21 10:00 다이소', null, now).items[0], { cancel: true, account: '신한', amount: 8000 });
   A.equal(B.interpret('국민 5만원 입금', null, now).do, 'add');
 });
+test('할부', () => {
+  const r = B.interpret('노트북 100만원 3개월 할부 신한', null, new Date(2026, 11, 31)).items;
+  A.deepEqual(r.map(x => [x.amount, x.date, x.part]), [[333334, '2026-12-31', '1/3'], [333333, '2027-01-31', '2/3'], [333333, '2027-02-28', '3/3']]);
+  has(r[0], { account: '신한', memo: '노트북' });
+});
+test('반복', () => {
+  const r = B.interpret('매달 25일 월세 50만원 국민', null, now); A.deepEqual(r.rule, { freq: 'month', day: 25, next: '2026-12-25' });
+  has(r.item, { amount: 5e5, account: '국민', type: '주거·통신' });
+  A.equal(B.interpret('매달 5일 넷플릭스 17000원', null, now).rule.next, '2027-01-05');
+  A.equal(B.interpret('매주 금요일 커피 5천원', null, now).rule.next, '2026-12-25');
+  A.equal(B.nextDate({ freq: 'month', day: 31 }, '2027-01-31'), '2027-02-28'); A.equal(B.nextDate({ freq: 'month', day: 31 }, '2027-02-28'), '2027-03-31');
+});
 test('질문·수정·삭제', () => {
   const q = B.interpret('이번 달 데이트 얼마 썼어?', null, now); has(q, { do: 'query', from: '2026-12-01', to: '2026-12-31' }); A.equal(q.filter.cat, '데이트');
   A.deepEqual(B.interpret('방금 거 신한으로 바꿔줘', null, now), { do: 'edit', patch: { account: '신한' } });

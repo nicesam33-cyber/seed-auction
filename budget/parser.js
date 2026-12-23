@@ -153,13 +153,40 @@
       }
       return { do: 'edit', patch: p };
     }
+    const rep = parseRepeat(text, book, now); if (rep) return rep;
     const parts = [];
     for (const s of text.split(/\n|,(?!\d{3}(?!\d))|\s그리고\s/).map(x => x.trim()).filter(Boolean)) {
       const has = takeAmount(takeDate(s, now).rest).amount > 0, prev = parts[parts.length - 1];
       if (prev && (!has || !prev.has)) { prev.s += ' ' + s; prev.has = prev.has || has; } else parts.push({ s, has });
     }
-    const items = parts.filter(p => p.has).map(p => parseEntry(p.s, book, now));
+    const items = parts.filter(p => p.has).flatMap(p => parseInstallment(p.s, book, now));
     return items.length ? { do: 'add', items } : { do: 'ask', text };
+  }
+  const monthDay = (y, mo, day) => new Date(y, mo, Math.min(day, new Date(y, mo + 1, 0).getDate()));
+  // 반복 규칙의 다음 날짜. date가 규칙에 맞는 날이면 그 다음 회차를 돌려줍니다.
+  function nextDate(rule, date) {
+    const [y, m, d] = date.split('-').map(Number);
+    return ymd(rule.freq === 'week' ? new Date(y, m - 1, d + 7) : monthDay(y, m, rule.day));
+  }
+  function parseRepeat(text, book, now) {
+    let freq, day, m, first; const Y = now.getFullYear(), M = now.getMonth(), D = now.getDate();
+    if ((m = text.match(/매(?:달|월)(?:\s*(?:(\d{1,2})\s*일|(말일))(?:에|마다)?)?/))) {
+      freq = 'month'; day = m[2] ? 31 : m[1] ? +m[1] : D; if (day < 1 || day > 31) return null;
+      first = monthDay(Y, M, day); if (first < new Date(Y, M, D)) first = monthDay(Y, M + 1, day);
+    } else if ((m = text.match(/매주(?:\s*([일월화수목금토])(?:요일(?:에|마다)?|(?=\s)))?/))) {
+      freq = 'week'; day = m[1] ? '일월화수목금토'.indexOf(m[1]) : now.getDay(); first = new Date(Y, M, D + (day - now.getDay() + 7) % 7);
+    } else return null;
+    const item = parseEntry(text.replace(m[0], ' '), book, now); if (!item.amount) return { do: 'ask', text };
+    return { do: 'repeat', rule: { freq, day, next: ymd(first) }, item };
+  }
+  // "120만원 12개월 할부"는 달마다 한 건씩 나누고, 나머지 원은 첫 회차에 더합니다.
+  function parseInstallment(text, book, now) {
+    const m = /할부/.test(text) && text.match(/(\d{1,2})\s*개월/), n = m ? +m[1] : 0;
+    const e = parseEntry(text.replace(m ? m[0] : /$^/, ' ').replace(/할부(로)?/g, ' '), book, now);
+    if (n < 2 || n > 60 || e.kind !== 'expense') return [e];
+    const each = Math.floor(e.amount / n), [y, mo, d] = e.date.split('-').map(Number);
+    return Array.from({ length: n }, (_, i) => ({ ...e, amount: i ? each : e.amount - each * (n - 1),
+      date: ymd(monthDay(y, mo - 1 + i, d)), part: i + 1 + '/' + n }));
   }
   function query(text, book, now) {
     const Y = now.getFullYear(), M = now.getMonth(), D = now.getDate(), f = {}; let from, to, label, m;
@@ -177,6 +204,6 @@
     }
     return { do: 'query', from, to, label, kind, filter: f };
   }
-  const api = { interpret, parseEntry, parseSms, accountOf, ymd, won, BANKS, CATS, TYPES, INC };
+  const api = { interpret, nextDate, parseEntry, parseSms, accountOf, ymd, won, BANKS, CATS, TYPES, INC };
   if (typeof module !== 'undefined') module.exports = api; else root.Budget = api;
 })(typeof self !== 'undefined' ? self : this);
