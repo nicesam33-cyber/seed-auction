@@ -113,45 +113,211 @@
     return e;
   }
 
-  // 카드 승인·은행 입출금 문자
+  // ── 카드·은행 알림과 문자 ──────────────────────────────────────────
+  // 형식별 예시와 출처는 notices.json과 NOTICES.md에 있습니다.
+  const PKG = { 'com.kakaobank.channel': '카카오뱅크', 'viva.republica.toss': '토스뱅크', 'com.kbankwith.smartbank': '케이뱅크', 'com.shinhan.sbanking': '신한',
+    'com.kbcard.cxh.appcard': '국민', 'com.hanaskcard.paycla': '하나', 'com.lcacapp': '롯데카드' };
+  const CARD_APP = /^com\.(kbcard\.cxh\.appcard|hanaskcard\.paycla|lcacapp)$/i, CHAT_APP = /messag|\.mms|kakao\.talk/i;
+  // 알림에서만 쓰는 이름. '롯데'나 '씨티'는 말로 적을 때 가게 이름일 수 있어 BANKS에는 넣지 않습니다.
+  const ISSUERS = Object.entries(BANKS).filter(([n]) => n !== '현금').flatMap(([n, xs]) => xs.map(x => [n, low(x)]))
+    .concat([['롯데카드', '롯데'], ['씨티', '씨티']]).filter(([, x]) => x !== '카카오').sort((a, b) => b[1].length - a[1].length);
+  const WALLET = /(?:삼성|samsung|네이버|카카오|애플|apple)\s*(?:페이|월렛|pay|wallet)|npay/gi;
+  const ISS_TAIL = '(?:국민|카드|은행|뱅크|체크|법인|가족|개인|bc|sol)';
+  // 가게 이름(현대백화점, 우리사랑동물병원, 하나로마트)과 구별하려고 뒤에 오는 글자까지 봅니다.
+  const issuerRe = x => new RegExp((/^[a-z]/.test(x) ? '(?<![a-z가-힣])' : '(?:(?<![가-힣])|(?<=keb|kb|nh|ibk|oo))') + esc(x) +
+    '(?:' + ISS_TAIL + '|\\s*[(\\]]|\\s?[\\d*]|,\\s?\\d|\\s?(?:출금|입금)|(?:해외)?(?:승인|취소)|\\*?카드|$|\\n' + (x === '현대' ? '| [^\\n\\d]{0,20}(?:승인|취소)' : /^[가-힣]{2}$/.test(x) ? '' : '|(?![가-힣a-z])') + ')', 'i');
+  const ISSUER_RES = ISSUERS.map(([n, x]) => [n, issuerRe(x)]);
+  function issuerOf(s) {
+    let p = 1e9, r = ''; s = low(s).replace(WALLET, ' ');
+    for (const [n, re] of ISSUER_RES) { const m = re.exec(s); if (m && m.index < p) { p = m.index; r = n; } }
+    return r;
+  }
+  function appIssuer(n) {
+    if (PKG[low(n.pkg)]) return PKG[low(n.pkg)];
+    const a = low(n.app).replace(WALLET, ' ').trim(); if (!a || CHAT_APP.test(n.pkg || '')) return '';
+    for (const [name, x] of ISSUERS) if (a.startsWith(x)) return name;
+    return '';
+  }
+  // 보이지 않는 글자를 없애고 금액 쓰는 법을 하나로 맞춥니다.
+  const tidy = s => String(s || '').normalize('NFC').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u00a0\u2000-\u200a\u3000]/g, ' ').replace(/\r\n?/g, '\n')
+    .replace(/(?:₩|￦|\bKRW)\s*(-?\d[\d,]*)(?:\.0+)?(?!\s*원)/g, '$1원');
+  // 결제한 돈이 아닌 숫자(누적, 잔액, 할인 등)를 지웁니다.
+  const dropSums = s => s.replace(/(?:누적|잔액|잔여|한도|적립|할인|포인트|캐시백|수수료|출금\s?가능|사용\s?가능)(?:이용|사용|한도|예정|취소|가능|금액|액)*(?:이|은|는)?\s*[:：]?\s*-?\d[\d,]*\s*(?:원|P\b|점)?/gi, ' ');
+  const CUR = 'USD|JPY|EUR|CNY|HKD|TWD|THB|VND|GBP|AUD|CAD|SGD|PHP|MYR|IDR|CHF|NZD|US\\$';
+  const FOREIGN = new RegExp('(?:' + CUR + ')\\s*\\d[\\d,.]*\\d|\\d[\\d,.]*\\s*(?:\\((?:' + CUR + ')\\)|(?:' + CUR + ')\\b|달러|엔(?![가-힣])|유로|위안)', 'i');
+  const CANCEL = /(?:취소(?!\s*(?:내역|문의|방법|가능|신청|시\s|요청|수수료))(?=$|[\s)\]|.,:\d]|완료|처리|되|됐|승인|접수|금액)|환불(?!\s*(?:내역|문의|방법|가능|신청|요청|정책))(?=$|[\s)\]|.,:]|완료|처리|되|됐|받))/;
+  const NEVER = /\(광고\)|\[광고\]|^광고|인증번호|본인\s*확인|실패|거절|부족|안\s*(?:됐|되었)|예정|승인\s*(?:요청|불가|대기)|카드\s*대금|카드값|결제\s*대금|이용\s*대금|선결제|초과\s*납부|한도\s*초과/;
+  const MAYBE_NOT = /광고|쿠폰|이벤트|최대|청구|명세서|요청|결제\s*금액|하실|하세요|주세요|기준\)|안내서/;
+  // 같은 은행 안에서 자리만 옮긴 돈
+  const POCKET = /세이프박스|저금통|돈\s*모으기|나눠\s*모으기|이자\s*받는\s*저금통/;
+  const STATUS = '(?:해외|자동납부|자동결제|온라인|체크카드?|신용)?(?:승인|취소|결제|출금|입금|이체|송금|환불|사용|이용|납부|처리)';
+  const STATUS_TOK = new RegExp('^(?:' + STATUS + ')+(?:금액|내역|알림|안내|완료|처리|거래|취소)*(?:이|가|을|를)?(?:되었습니다|되었어요|됐습니다|됐어요|됨|했습니다|했어요|하였습니다|완료)?$|^(?:되었습니다|되었어요|됐어요|됐습니다|완료|완료되었습니다|완료됐어요|했어요|했습니다|보냈어요|보냈습니다|받았어요|받았습니다|냈어요|금액|일시불|할부|원|님|님이|님께|님에게|신용|체크|체크카드|카드|통장|계좌|내|에|에서|으로|로|잔액|누적|건|을|를|이|가)$');
+  function noticeDate(s, now) {
+    const near = s.match(/(?<![\d*-])(?:(\d{4})[-./]\s?)?(\d{1,2})[-./](\d{1,2})[.,]?\s*(?<=[\s,])(\d{1,2}):(\d{2})(?::\d{2})?/) || s.match(/(?<![\d*])()(\d{1,2})월\s*(\d{1,2})일\s*(\d{1,2}):(\d{2})/)
+      || s.match(/(?<![\d*-])(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?!\d)/) || s.match(/(?<![\d*/-])()(\d{1,2})\/(\d{1,2})(?![\d/])/) || s.match(/()(\d{1,2})월\s*(\d{1,2})일/);
+    if (near && +near[2] >= 1 && +near[2] <= 12 && +near[3] >= 1 && +near[3] <= 31) {
+      const Y = now.getFullYear(), mo = near[2] - 1, d = +near[3]; let at = new Date(near[1] ? +near[1] : Y, mo, d);
+      if (!near[1] && at > new Date(Y, now.getMonth(), now.getDate() + 1)) at = new Date(Y - 1, mo, d);
+      const ok = near[4] && +near[4] < 24 && +near[5] < 60;
+      return { date: ymd(at), time: ok ? pad(near[4]) + ':' + near[5] : '', rest: s.replace(near[0], ' ') };
+    }
+    const t = s.match(/(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?::\d{2})?(?!\d)/);
+    return { date: '', time: t ? pad(t[1]) + ':' + t[2] : '', rest: t ? s.replace(t[0], ' ') : s };
+  }
+  // 돈의 방향이 화살표로 적힌 알림: "내 통장(1111) → 가게", "가게 ← 통장(1111)"
+  const MINE = /통장|계좌|^내\s|예금/;
+  function arrow(s) {
+    for (const l of s.split('\n')) { const m = l.match(/^(.*?)\s*(→|←|->|<-)\s*(.*)$/); if (m) { const [a, b] = [m[1].trim(), m[3].trim()]; return m[2] === '→' || m[2] === '->' ? { from: a, to: b } : { from: b, to: a }; } }
+    return null;
+  }
+  const namesOf = book => String((book && book.me) || '').split(/[,\s]+/).filter(x => x.length >= 2);
+  // 가려진 이름(홍*동)도 내 이름(홍길동)과 맞춰 봅니다.
+  function isMe(s, book) {
+    const words = String(s || '').split(/[\s()|·,]+/).map(w => w.replace(/(님께|님에게|님이|님|에게|께)$/, ''));
+    return namesOf(book).some(n => words.some(w => w === n || (w.includes('*') && w.length === n.length && [...w].every((c, i) => c === '*' || c === n[i]) && /[가-힣]/.test(w))));
+  }
+  const ISS_ANY = '(?:' + ISSUERS.map(([, x]) => esc(x)).join('|') + ')';
+  const HEAD = new RegExp('^(?:\\d차 )?[^\\n\\d]{0,12}?(?<![가-힣])(?:keb|kb|nh|ibk|oo)?\\s?' + ISS_ANY + '(?:' + ISS_TAIL + '|\\*카드)*\\s*(?:\\([\\d*]+\\)|[\\d*]{4})?\\s*[\\])]?\\s*-?\\s?(?:(?<=현대 )(?:[a-z가-힣]+ ){1,3})?(?:자동납부\\s?|해외)?(?:승인|취소)(?:\\s?취소)?(?:\\d{4}|\\([\\d*]+\\))?', 'gim');
+  const ISS_BIT = new RegExp('\\[[^\\]\\n]*' + ISS_ANY + '[^\\]\\n]*\\]|(?<![가-힣])(?:keb|kb|nh|ibk|oo)?' + ISS_ANY + '(?:(?:' + ISS_TAIL + '|\\*카드)+(?![가-힣])(?:\\s?\\([\\d*]+\\)|\\s?[\\d*]{4})?|\\s?\\([\\d*]+\\)|\\s?[\\d*]{4}(?![\\d*]))|^\\s*(?:keb하나|kb국민)(?=\\s)', 'gim');
+  const LEAD = new RegExp('^\\s*' + ISS_ANY + '(?=[\\s,]|$)(?=[\\s,]*(?:출금|입금|$|\\n|\\s\\*))', 'i');
+  function shopOf(s) {
+    const label = s.match(/(?:가맹점명?|사용처|이용처|받는\s?분|보낸\s?분)\s*[:：]\s*([^\n]+?)(?=\s+-\s|\n|$)/); if (label) return label[1].trim().slice(0, 60);
+    s = s.replace(/<제목:[^>]*>|\[Web발신\]|\[국제발신\]/g, ' ').replace(/^.*(?:채널 추가하고|채널을 추가|수신거부|https?:\/\/).*$/gm, ' ').replace(/\[(?:체크|신용)?[.\s]?(?:승인|취소)\]/g, ' ');
+    s = s.replace(/^[^\n|]*카드\s*\|/gm, ' ').replace(HEAD, ' ').replace(ISS_BIT, ' ').replace(/\((?:신용|체크)?,?\s*(?:일시불|할부)[^)]*\)|(?:신용|체크)\([^)\n]*\)|[가-힣A-Za-z ]*(?:통장|계좌|카드|예금)\s?\([\d*-]+\)|입출금\([\d*-]+\)/g, ' ')
+      .replace(/일시불|할부\s*\d*\s*개?월?|(?<!\d)\d{1,2}\s*개월|\(\s?\d+건\)/g, ' ')
+      .replace(/(?<![가-힣*])[가-힣]{0,3}\*{1,3}[가-힣]{0,2}(?:\s?\([\d*]+\))?(?:\s?님)?[.,]?(?=[\s\n]|$)/g, ' ').replace(/(?<![가-힣])[가-힣]{2,4}\s?(?:회원님|고객님|님)[.,]?(?=[\s\n]|$)/g, ' ')
+      .replace(/\[?(?<!\S)\[?[\d-]*\*[\d*-]*\]?/g, ' ').replace(/(?<!\S)\([A-Z]{2}\)/g, ' ');
+    return s.split(/[\s|]+/).map(t => t.replace(/^[^\w가-힣(]+|[^\w가-힣)+]+$/g, '').replace(/^\)+|^\((?![^)]*\))|(?<!\([^()]*)\)$/g, '').replace(/(에서|에게|님께|님이|님에게)$/, ''))
+      .filter(t => t && !STATUS_TOK.test(t) && !/^[\d,.\-()/[\]:*]+$/.test(t)).join(' ').trim().slice(0, 60);
+  }
+  /* 앱이 읽은 결제 알림 {app, pkg, title, text, at}를 내역으로 바꿉니다. 기록할 것이 아니면 null.
+     원화 금액이 없는 해외 결제는 { foreign } 으로 돌려줍니다. */
+  function parseNotice(n, book) {
+    const now = new Date(n.at), pkg = low(n.pkg), title = tidy(n.title).trim(), text = tidy(n.text).trim(), raw = title + '\n' + text;
+    const chat = CHAT_APP.test(pkg), web = /\[Web발신\]/.test(text), body = dropSums(text.replace(/\[Web발신\]/g, '\n')).trim(), head = dropSums(title);
+    if (NEVER.test(raw)) return null;
+    const named = issuerOf(title), inBody = issuerOf(body.trim()), when = noticeDate(body, now);
+    // 사람이 보낸 문자나 대화는 결제 알림이 아닙니다.
+    if (chat && (/^\+?(82)?[\s-]?0?10[-\s\d]/.test(title) || !(web || named || (inBody && when.date && when.time)))) return null;
+    const cancel = CANCEL.test(raw), strong = !!(named || inBody || PKG[pkg]) && /승인|취소|체크카드\s?출금/.test(raw) && (!!when.time || cancel);
+    if (!strong && MAYBE_NOT.test(raw)) return null;
+    // 승인이라는 말 없이 카드사, 시각, 일시불/누적만 적는 형식도 있습니다.
+    const bare = !!inBody && !!when.date && !!when.time && (web || chat);
+    if (!bare && !/승인|결제|출금|입금|이체|송금|사용|취소|환불|보냈|받았|납부\s?완료|냈어요/.test(raw)) return null;
+    // 카드사가 카드값을 받았거나 돌려줬다는 안내입니다. 실제 돈은 은행 알림으로 기록합니다.
+    if (!/승인|체크/.test(raw) && !cancel && /(출금|입금)\s?되|돌려받/.test(raw) && (CARD_APP.test(pkg) || /\[[^\]\n]*(카드|법인)\]/.test(text))) return null;
+    const pay = /승인|결제|체크카드|사용|일시불/.test(raw), src = (n.pkg || '') + (chat ? ':' + title.slice(0, 24) : '');
+    const won = s => s.match(/(\d[\d,]*)\s*원/) || s.match(/(?:출금|입금|이체)\s*(\d{1,3}(?:,\d{3})+|\d{3,})(?![\d*/:.-])/), hm = won(head), am = hm || won(body);
+    const amount = am ? +am[1].replace(/,/g, '') : 0;
+    const issuer = PKG[pkg] || named || appIssuer(n) || inBody;
+    if (!amount) {
+      const f = strong && !cancel && (body.match(FOREIGN) || head.match(FOREIGN));
+      return f ? { foreign: f[0].trim(), account: issuer, memo: shopOf(when.rest.replace(f[0], ' ')), src } : null;
+    }
+    const cut = s => (hm ? s.replace(/-?\d[\d,]*\s*원/g, ' ') : s.replace(am[0], x => ' ' + x.replace(/[\d,]+\s*원?/, '') + ' '));
+    const ar = arrow(body), clean = s => s.replace(/^내\s+/, '').trim();
+    const flow = (hm && /입금|출금|받았|보냈|이체|송금/.test(head) ? head : raw).replace(/입출금/g, '');
+    let income = !cancel && /입금|받았/.test(flow) && !/출금/.test(flow);
+    let memo, other = '', own = false;
+    if (ar) {
+      const from = MINE.test(ar.from), to = MINE.test(ar.to);
+      other = clean(income ? ar.from : ar.to); own = (from && to) || isMe(other, book);
+      memo = other;
+      if (from && to) other = issuerOf(other);
+    } else {
+      const sent = body.match(/통장에서\s+(\S+?)(?:으로|로)\s+[\d,]+\s*원/), at = head.match(/^(.+?)에서\s+[\d,]+\s*원/);
+      memo = sent ? sent[1] : at && !MINE.test(at[1]) ? at[1].trim() : shopOf(cut(when.rest).replace(LEAD, ' ').replace(/내\s*(?:\S+\s)?통장에서(?:\s*이)?/, ' ').replace(/(?:^|\s)(?:이|가|을|를)\s+(?=출금|입금|결제|송금|이체)/g, ' '));
+      if (!memo && hm) memo = shopOf(cut(head));
+      if (/납부\s?완료|냈어요/.test(raw)) memo = memo.replace(/(의)?\s*(이자)?[을를]?\s*(냈어요)?\s*[을를]?$/, m => (/이자/.test(m) ? ' 이자' : ''));
+      other = memo; own = isMe(when.rest.replace(/[가-힣]\*[가-힣]\s?\([\d*]+\)/g, ' '), book);
+    }
+    if (POCKET.test(body) && !pay) return null;
+    const bank = !cancel && (/출금|입금|이체|송금|보냈|받았/.test(raw)) && !/승인|결제|체크카드/.test(raw);
+    const kind = income ? 'income' : 'expense', r = learned(memo, book), bal = (text.match(/(?:누적|잔액)(?:이용)?(?:금액)?\s*[:：]?\s*(-?[\d,]+)/) || [])[1] || '';
+    const e = { kind, cancel, amount, date: when.date || ymd(now), time: when.time || (when.date && when.date !== ymd(now) ? '' : pad(now.getHours()) + ':' + pad(now.getMinutes())), account: issuer, to: '',
+      cat: income ? '' : (r && r.cat) || '생활', type: income ? lookup(raw.replace(/\s/g, ''), { '월급': ['월급', '급여'], '이자': ['이자'] }) || '기타수입' : (r && r.type) || lookup(memo.replace(/\s/g, ''), dict(TYPES, book && book.types)) || '기타',
+      memo, src, bal, said: !!when.time, via: bank ? 'bank' : 'card', at: +now };
+    if (!bank) return e;
+    // 은행에서 카드사로 나간 돈은 카드값입니다. 결제할 때 이미 지출로 적었으므로 계좌 사이의 이체로 둡니다.
+    const card = !income && /카드(\s?자동이체|대금)?$/.test(other.replace(/\([\d*]+\)/g, '').trim()) && issuerOf(other);
+    if (card) return card === issuer ? null : { ...e, kind: 'transfer', to: card, cat: '', type: '' };
+    if (!own) return e;
+    const peer = issuerOf(other);
+    return { ...e, kind: 'transfer', cat: '', type: '', account: income ? peer : issuer, to: income ? issuer : peer };
+  }
+
+  // 붙여 넣은 카드 승인·은행 입출금 문자
   function parseSms(text, book, now) {
     if (!/\[Web발신\]|승인|출금|입금/.test(text) || !/\d[\d,]*\s*원|(?:출금|입금)\s*[\d,]+/.test(text)) return null;
     if (!/\[Web발신\]/.test(text) && !/승인/.test(text) && !(/\d{1,2}[/.-]\d{1,2}/.test(text) && /잔액/.test(text))) return null;
-    now = now || new Date();
-    const body = text.replace(/\[Web발신\]/g, ' ').replace(/(누적|잔액|한도)[^\d\n]*[\d,]+\s*원?/g, ' ');
-    const am = body.match(/(\d[\d,]*)\s*원/) || body.match(/(?:출금|입금)\s*(\d[\d,]*)/); if (!am) return null;
-    const d = takeDate(body.replace(/(\d{1,2})[.-](\d{1,2})(?=\s+\d{1,2}:)/, '$1/$2'), now), tm = body.match(/(\d{1,2}):(\d{2})/);
-    let account = ''; const al = [];
-    for (const [n, xs] of Object.entries(BANKS)) for (const x of xs) al.push([n, x]);
-    al.sort((a, b) => b[1].length - a[1].length);
-    // 상호가 아니라 발신사 이름을 잡도록 가장 앞에 나온 이름을 고릅니다.
-    let pos = 1e9; for (const [n, x] of al) { const i = low(body).indexOf(low(x)); if (i >= 0 && i < pos) { pos = i; account = n; } }
-    const memo = d.rest.replace(am[0], ' ').replace(/\d{1,2}:\d{2}(:\d{2})?/g, ' ').split(/[\n\s]+/).filter(t => t &&
-      !/승인|취소|출금|입금|일시불|할부|개월|체크|카드|은행|님$|\*|^[\d,.\-()/\[\]]+$/.test(t) && !accountOf(t.replace(/[^\w가-힣]|\d/g, ''), null)).join(' ').trim();
-    const income = /입금/.test(body), r = learned(memo, book);
-    return { kind: income ? 'income' : 'expense', cancel: /취소/.test(body), amount: +am[1].replace(/,/g, ''), date: d.date,
-      time: tm ? pad(tm[1]) + ':' + tm[2] : '', account, to: '', cat: income ? '' : (r && r.cat) || '생활',
-      type: income ? '기타수입' : (r && r.type) || lookup(memo.replace(/\s/g, ''), dict(TYPES, book && book.types)) || '기타', memo };
+    const e = parseNotice({ app: '', pkg: '', title: '', text, at: +(now || new Date()) }, book); if (!e || e.foreign) return null;
+    if (!e.said) e.time = '';
+    e.src = 'paste'; return e;
   }
 
-  // 앱이 읽은 결제 알림 {app, pkg, title, text, at}. 결제가 아니면 null
-  function parseNotice(n, book) {
-    const now = new Date(n.at), title = String(n.title || ''), text = String(n.text || ''), raw = title + '\n' + text;
-    if (/광고|쿠폰|이벤트|최대|예정|청구|명세서|인증번호|실패|거절|부족|요청|카드\s*대금|카드값|결제대금/.test(raw)) return null;
-    if (!/승인|결제|출금|입금|이체|송금|사용|취소|보냈|받았/.test(raw)) return null;
-    const drop = s => s.replace(/\[Web발신\]/g, ' ').replace(/(누적|잔액|한도|적립|할인|포인트|캐시백)[^\d\n]*[\d,]+\s*(원|P|점)?/gi, ' ');
-    const body = drop(text), am = body.match(/(\d[\d,]*)\s*원/) || body.match(/(?:출금|입금)\s*(\d[\d,]*)/) || drop(title).match(/(\d[\d,]*)\s*원/);
-    const amount = am ? +am[1].replace(/,/g, '') : 0; if (!amount) return null;
-    const d = takeDate(body.replace(am[0], ' ').replace(/(\d{1,2})[.-](\d{1,2})(?=\s+\d{1,2}:)/, '$1/$2'), now), tm = body.match(/(\d{1,2}):(\d{2})/);
-    const al = []; for (const [k, xs] of Object.entries(BANKS)) for (const x of xs) al.push([k, x]); al.sort((a, b) => b[1].length - a[1].length);
-    const first = s => { let p = 1e9, r = ''; for (const [k, x] of al) { const i = low(s).indexOf(low(x)); if (i >= 0 && i < p) { p = i; r = k; } } return r; };
-    // 가게 이름(예: 현대백화점)을 카드사로 읽지 않도록 제목과 앱 이름을 먼저 봅니다.
-    const account = first(title) || first(n.app || '') || first(body);
-    const memo = d.rest.replace(/\d{1,2}:\d{2}(:\d{2})?/g, ' ').split(/\s+/).map(t => t.replace(/^[^\w가-힣(]+|[^\w가-힣)]+$/g, '').replace(/(에서|에게|님께|님이|님에게)$/, '')).filter(t => t &&
-      !/승인|취소|결제|출금|입금|이체|송금|보냈|받았|일시불|할부|개월|체크|카드|은행|통장|계좌|완료|되었|됐|했어요|했습니다|사용|님$|\*|^원?[을를이가]?$|^[\d,.\-()/\[\]:]+$/.test(t) && !accountOf(t.replace(/[^\w가-힣]|\d/g, ''), null)).join(' ').trim().slice(0, 60);
-    const cancel = /취소|환불/.test(raw), income = !cancel && /입금|받았/.test(raw), r = learned(memo, book);
-    return { kind: income ? 'income' : 'expense', cancel, amount, date: d.date, time: tm ? pad(tm[1]) + ':' + tm[2] : pad(now.getHours()) + ':' + pad(now.getMinutes()),
-      account, to: '', cat: income ? '' : (r && r.cat) || '생활', type: income ? '기타수입' : (r && r.type) || lookup(memo.replace(/\s/g, ''), dict(TYPES, book && book.types)) || '기타', memo, src: n.pkg || '' };
+  // 분 단위 시각. 시각이 없으면 NaN
+  const mins = x => { if (!x.time) return NaN; const [y, m, d] = x.date.split('-'), [a, b] = x.time.split(':'); return Date.UTC(y, m - 1, d, a, b) / 6e4; };
+  const plain = s => low(s).replace(/\(주\)|㈜|주식회사|[^a-z0-9가-힣]/g, '');
+  const alike = (a, b) => { a = plain(a); b = plain(b); return !!a && !!b && (a.includes(b) || b.includes(a)); };
+  const fits = (a, b) => !a || !b || a === b;
+  const mark = e => [e.src, e.bal, e.said ? e.time : '', plain(e.memo).slice(0, 20)].join('|');
+  /* 해석한 알림을 차례로 장부에 반영합니다. add(e)는 내역을 만들고 id를 돌려줍니다.
+     카드 앱, 은행 앱, 문자, 페이 앱이 같은 거래를 따로 알려도 한 건만 남깁니다. */
+  function take(book, items, add) {
+    const out = { ids: [], dup: 0, can: [], miss: [], foreign: [], moved: 0 }, tx = book.tx, cx = (book.cx = book.cx || []);
+    const near = (x, e, n) => { const g = Math.abs(mins(x) - mins(e)); return Number.isNaN(g) ? x.date === e.date : g <= n; };
+    const seenBy = x => String(x.seen || '').split('\n').filter(Boolean).map(s => s.split('|'));
+    const same = (x, e) => {
+      if (x.amount !== e.amount || !near(x, e, 3)) return false;
+      if (x.kind === 'transfer' && e.kind !== 'transfer') { if (e.kind === 'income' ? x.to !== e.account : x.account !== e.account) return false; }
+      else if (x.kind === 'transfer' && e.kind === 'transfer') { if (!(x.account && x.account === e.account && fits(x.to, e.to)) && !(x.to && x.to === e.to && fits(x.account, e.account))) return false; }
+      else if (x.kind !== e.kind || !fits(x.account, e.account)) return false;
+      if (!x.src) return false;
+      const mine = seenBy(x).filter(s => s[0] === e.src);
+      // 같은 앱이 보낸 알림은 누적·잔액이나 적힌 시각이 다르면 서로 다른 결제입니다.
+      if (mine.length) return mine.some(s => s[3] === plain(e.memo).slice(0, 20) && !(s[1] && e.bal && s[1] !== e.bal) && !(s[2] && e.said && s[2] !== e.time));
+      return x.src !== e.src || alike(x.memo, e.memo) || !x.memo;
+    };
+    for (const e of items) {
+      if (!e) continue;
+      if (e.foreign) { out.foreign.push(e); continue; }
+      if (e.cancel) {
+        // 같은 취소를 두 앱이 알리면 한 번만 지웁니다.
+        const again = cx.find(c => c.amount === e.amount && Math.abs(c.at - e.at) <= 6e5 && fits(c.account, e.account) && !c.src.split('\n').includes(e.src) && (fits(c.memo, e.memo) || alike(c.memo, e.memo)));
+        if (again) { again.src += '\n' + e.src; out.dup++; continue; }
+        const from = Date.parse(e.date) - 120 * 864e5, l = tx.filter(x => x.kind === 'expense' && !x.grp && x.amount === e.amount && fits(x.account, e.account) && x.date <= e.date && Date.parse(x.date) >= from)
+          .map((x, i) => ({ x, i, p: e.memo && x.memo ? (alike(x.memo, e.memo) ? 2 : 0) : 1 })).filter(c => c.p).sort((a, b) => b.p - a.p || b.x.date.localeCompare(a.x.date) || (b.x.time || '').localeCompare(a.x.time || '') || b.i - a.i);
+        cx.push({ amount: e.amount, account: e.account, memo: e.memo, src: e.src, at: e.at }); if (cx.length > 50) cx.shift();
+        if (l.length) { tx.splice(tx.indexOf(l[0].x), 1); out.can.push(l[0].x); } else out.miss.push(e);
+        continue;
+      }
+      const d = tx.findLast(x => same(x, e));
+      if (d) {
+        const s = mark(e); if (!String(d.seen || '').split('\n').includes(s)) d.seen = (d.seen ? d.seen + '\n' : '') + s;
+        if (!d.account && d.kind === e.kind) d.account = e.account;
+        if (!d.memo && e.memo) { d.memo = e.memo; if (d.kind === 'expense' && e.cat) { d.cat = e.cat; d.type = e.type; } }
+        out.dup++; continue;
+      }
+      // 한 은행에서 나간 돈이 곧바로 다른 내 은행에 들어오면 내 계좌끼리의 이체입니다.
+      if (e.via === 'bank') {
+        const p = tx.findLast(x => {
+          if (x.via !== 'bank' || x.amount !== e.amount || !near(x, e, 3) || !e.time || !x.time) return false;
+          // 내 이름을 적어 두었으면 이름으로 확인된 것만 묶습니다.
+          if (namesOf(book).length && x.kind !== 'transfer' && e.kind !== 'transfer') return false;
+          if (x.kind === 'transfer' && e.kind === 'transfer') return (!x.to && !!e.to && fits(x.account, e.account)) || (!x.account && !!e.account && fits(x.to, e.to));
+          const a = x.kind === 'transfer' ? (x.to ? 'income' : 'expense') : x.kind, b = e.kind === 'transfer' ? (e.account ? 'expense' : 'income') : e.kind;
+          if (x.kind === 'transfer' && x.to && x.account) return false; if (e.kind === 'transfer' && e.to && e.account) return false;
+          const xa = x.to || x.account, ea = e.to || e.account; return a !== b && !!xa && !!ea && xa !== ea;
+        });
+        if (p) {
+          const out1 = p.kind === 'expense' || (p.kind === 'transfer' && !!p.account), acc = e.kind === 'transfer' ? (out1 ? e.to : e.account) : e.account;
+          if (out1) p.to = acc; else { p.to = p.to || p.account; p.account = acc; }
+          p.kind = 'transfer'; p.cat = p.type = ''; p.seen = (p.seen ? p.seen + '\n' : '') + mark(e); if (!out.ids.includes(p.id)) out.moved++; continue;
+        }
+      }
+      out.ids.push(add({ ...e, seen: mark(e) }));
+    }
+    return out;
   }
 
   // 메시지 하나 -> 할 일
@@ -224,6 +390,6 @@
     }
     return { do: 'query', from, to, label, kind, filter: f };
   }
-  const api = { interpret, nextDate, parseEntry, parseSms, parseNotice, accountOf, ymd, won, BANKS, CATS, TYPES, INC };
+  const api = { interpret, nextDate, parseEntry, parseSms, parseNotice, take, accountOf, ymd, won, BANKS, CATS, TYPES, INC };
   if (typeof module !== 'undefined') module.exports = api; else root.Budget = api;
 })(typeof self !== 'undefined' ? self : this);

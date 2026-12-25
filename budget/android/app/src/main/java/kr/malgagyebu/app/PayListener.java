@@ -6,15 +6,11 @@ import android.os.Bundle;
 import android.os.Parcelable;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
-import java.util.regex.Pattern;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 /** 결제처럼 보이는 알림만 골라 보관합니다. 나머지 알림은 저장하지 않고 버립니다. */
 public class PayListener extends NotificationListenerService {
-    private static final Pattern MONEY = Pattern.compile("\\d\\s*원|(출금|입금)\\s*[\\d,]{3,}");
-    private static final Pattern VERB = Pattern.compile("승인|결제|출금|입금|이체|송금|사용|취소|보냈|받았");
-
     /** 꺼져 있는 동안 온 알림도, 아직 알림창에 남아 있으면 읽습니다. */
     @Override public void onListenerConnected() {
         try {
@@ -46,7 +42,7 @@ public class PayListener extends NotificationListenerService {
 
     private void keep(String pkg, String title, String text, long at) {
         String all = title + "\n" + text;
-        if (all.length() > 2000 || !MONEY.matcher(all).find() || !VERB.matcher(all).find()) return;
+        if (!PayFilter.looksLikePay(title, text)) return;
         String label = label(pkg);
         if (!Store.allowed(this, pkg, label)) return;
         try {

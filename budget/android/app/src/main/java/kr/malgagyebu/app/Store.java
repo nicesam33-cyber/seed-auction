@@ -16,7 +16,7 @@ import org.json.JSONObject;
 /** 앱 전용 폴더에 가계부 내용과 아직 기록하지 않은 알림을 보관합니다. */
 final class Store {
     private static final Object LOCK = new Object();
-    private static final int MAX_QUEUE = 2000;
+    private static final int MAX_QUEUE = 2000, MAX_SEEN = 3000;
 
     private Store() {}
 
@@ -50,14 +50,24 @@ final class Store {
 
     static String pending(Context c) { synchronized (LOCK) { return queue(c).toString(); } }
 
-    /** 같은 id가 이미 있으면 넣지 않습니다. */
+    /**
+     * 한 번 받은 알림은 다시 넣지 않습니다. 휴대폰을 껐다 켜면 알림창에 남은 알림을 다시 읽는데,
+     * 이미 기록한 결제가 또 들어가거나 취소가 두 번 처리되면 안 되기 때문입니다.
+     */
     static void enqueue(Context c, JSONObject item) {
         synchronized (LOCK) {
-            JSONArray q = queue(c);
-            for (int i = 0; i < q.length(); i++) if (q.optJSONObject(i).optString("id").equals(item.optString("id"))) return;
+            String id = item.optString("id");
+            JSONArray seen, q = queue(c);
+            try { seen = new JSONArray(read(c, "seen.json")); } catch (JSONException e) { seen = new JSONArray(); }
+            for (int i = 0; i < seen.length(); i++) if (seen.optString(i).equals(id)) return;
+            for (int i = 0; i < q.length(); i++) if (q.optJSONObject(i).optString("id").equals(id)) return;
             while (q.length() >= MAX_QUEUE) q.remove(0);
             q.put(item);
-            write(c, "queue.json", q.toString());
+            // 목록에 넣는 데 성공한 뒤에만 받은 것으로 적습니다.
+            if (!write(c, "queue.json", q.toString())) return;
+            while (seen.length() >= MAX_SEEN) seen.remove(0);
+            seen.put(id);
+            write(c, "seen.json", seen.toString());
         }
     }
 
