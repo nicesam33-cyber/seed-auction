@@ -1,0 +1,1491 @@
+[
+ {
+  "id": "hyundai-no-time",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1577-6200",
+  "text": "[Web발신]\n[현대카드]-승인\n홍*동님\n1,500원(일시불)\n가나다익스프레스신림\n누적:354,220원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 1500,
+   "account": "현대카드",
+   "memo": "가나다익스프레스신림",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "nhbc-dots",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-1600",
+  "text": "[Web발신]\n농협BC(1*3*)홍*동님.\n12/23 11:51.\n일시불81,400원.\n누적금액679,780원.\n가나버거 판교유스페",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 81400,
+   "account": "농협",
+   "memo": "가나버거 판교유스페",
+   "date": "2026-12-23",
+   "time": "11:51",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "hana-slash",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1800-1111",
+  "text": "[Web발신]\n하나(1*3*)홍*동님 12/23 15:26 씨유판교 일시불/3,500원/누적-4,645원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 3500,
+   "account": "하나",
+   "memo": "씨유판교",
+   "date": "2026-12-23",
+   "time": "15:26",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "keb-hana",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1800-1111",
+  "text": "[Web발신]\nKEB하나 홍길*님 1*3*\n일시불 30,000원\n(주)가나 12/23 09:58\n누적 2,368,397원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 30000,
+   "account": "하나",
+   "memo": "(주)가나",
+   "date": "2026-12-23",
+   "time": "09:58",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "keb-hana-lotte-shop",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1800-1111",
+  "text": "[Web발신]\nKEB하나  홍길*님 1*3* 일시불     10,000원 롯데쇼핑( 12/18 18:49",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 10000,
+   "account": "하나",
+   "memo": "롯데쇼핑",
+   "date": "2026-12-18",
+   "time": "18:49",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kb-no-verb",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-1688",
+  "text": "[Web발신]\nKB국민카드 1*3*\n홍*동님\n12/23 09:30\n2,200원\n미니마트판교점\n누적 97,440원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 2200,
+   "account": "국민",
+   "memo": "미니마트판교점",
+   "date": "2026-12-23",
+   "time": "09:30",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kb-check-out",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1599-9999",
+  "text": "[Web발신]\n[KB]12/23 21:27\n123456**789\n주식회사가나\n체크카드출금\n13,000",
+  "at": "2026-12-23T21:28",
+  "want": {
+   "amount": 13000,
+   "account": "국민",
+   "memo": "주식회사가나",
+   "date": "2026-12-23",
+   "time": "21:27",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kb-check-out-balance",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1599-9999",
+  "text": "[Web발신]\n[KB]12/23 12:33\n123456**789\n햇살할인마트\n체크카드출금\n4,350\n잔액3,172,018",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 4350,
+   "account": "국민",
+   "memo": "햇살할인마트",
+   "date": "2026-12-23",
+   "time": "12:33",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kb-check-one-line",
+  "src": "open",
+  "by": "dulssencard",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1599-9999",
+  "text": "[KB]12/23 14:27 123456**789 햇살할인마트 체크카드출금 13,000",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 13000,
+   "account": "국민",
+   "memo": "햇살할인마트",
+   "date": "2026-12-23",
+   "time": "14:27",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kb-cancel-other-name",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-1688",
+  "text": "[Web발신]\nKB*카드\n홍길동님\n12/22 20:52\n320,000원\n우리사랑동물병원 취소\n누적 560,060원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 320000,
+   "account": "국민",
+   "memo": "우리사랑동물병원",
+   "date": "2026-12-22",
+   "time": "20:52",
+   "kind": "expense",
+   "cancel": true
+  }
+ },
+ {
+  "id": "kb-check-use",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-1688",
+  "text": "[Web발신]\nKB국민체크(1*3*)\n***님\n12/23 12:13\n20,000원\n가나원판교점 사용",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 20000,
+   "account": "국민",
+   "memo": "가나원판교점",
+   "date": "2026-12-23",
+   "time": "12:13",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "samsung-family",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-8700",
+  "text": "[Web발신]\n삼성가족카드승인1234\n12/23 18:45\n10,000원\n일시불\n가나다우동",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 10000,
+   "account": "삼성카드",
+   "memo": "가나다우동",
+   "date": "2026-12-23",
+   "time": "18:45",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "samsung-corp-no-verb",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-8700",
+  "text": "[Web발신]\n홍*동님\n삼성법인1234\n12/23 19:20\n찌개가나동\n16,000원\n일시불\n잔액\n4,968,160원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 16000,
+   "account": "삼성카드",
+   "memo": "찌개가나동",
+   "date": "2026-12-23",
+   "time": "19:20",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "citi-bc",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1566-1000",
+  "text": "[체크.승인]\n22,000원\n씨티BC(1*3*)홍*동님\n12/23 12:34\n가나식당",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 22000,
+   "account": "씨티",
+   "memo": "가나식당",
+   "date": "2026-12-23",
+   "time": "12:34",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shinhan-old",
+  "src": "real",
+  "by": "kakao",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1544-7000",
+  "text": "[Web발신]\n신한카드승인 홍*동(1*3*) 12/23 19:01 (일시불)39,500원 (주)가나몬트 누적688,800원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 39500,
+   "account": "신한",
+   "memo": "(주)가나몬트",
+   "date": "2026-12-23",
+   "time": "19:01",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "woori-alimtalk",
+  "src": "real",
+  "by": "dulssencard",
+  "pkg": "com.kakao.talk",
+  "app": "카카오톡",
+  "title": "우리카드",
+  "text": "[우리카드 이용 안내]\n우리(1234)승인\n홍*동님\n16,000원 일시불\n12/23 19:18\n가나들컨트리클럽　주식\n누적1,234,567원\n채널 추가하고 이 채널의 마케팅 메시지 등을 카카오톡으로 받기",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 16000,
+   "account": "우리",
+   "memo": "가나들컨트리클럽 주식",
+   "date": "2026-12-23",
+   "time": "19:18",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "samsung-alimtalk",
+  "src": "real",
+  "by": "dulssencard",
+  "pkg": "com.kakao.talk",
+  "app": "카카오톡",
+  "title": "삼성카드",
+  "text": "삼성가족1234승인 홍*동\n54,000원 일시불\n12/23 11:04\n(주)가나상사",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 54000,
+   "account": "삼성카드",
+   "memo": "(주)가나상사",
+   "date": "2026-12-23",
+   "time": "11:04",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shinhan-lump",
+  "src": "real",
+  "by": "crow",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1544-7000",
+  "text": "[Web발신]\n신한카드(1234)승인 홍*동 2,400원(일시불)12/23 16:56 가나일레븐영 누적1,427,265원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 2400,
+   "account": "신한",
+   "memo": "가나일레븐영",
+   "date": "2026-12-23",
+   "time": "16:56",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shinhan-install",
+  "src": "real",
+  "by": "crow",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1544-7000",
+  "text": "[Web발신]\n신한카드(1234)승인 홍*동 120,000원(할부3개월)12/22 20:52 가나마트 누적2,000,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 120000,
+   "account": "신한",
+   "memo": "가나마트",
+   "date": "2026-12-22",
+   "time": "20:52",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shinhan-voucher",
+  "src": "real",
+  "by": "crow",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1544-7000",
+  "text": "[Web발신]\n1차 민생회복 신한(1234)승인 홍*동 16,980원 12/23 17:50 땀땀 잔액 0원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 16980,
+   "account": "신한",
+   "memo": "땀땀",
+   "date": "2026-12-23",
+   "time": "17:50",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shinhan-short",
+  "src": "real",
+  "by": "crow",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1544-7000",
+  "text": "[Web발신]\n신한(1234)승인 홍*동 5,000원 12/23 09:10 가나천국",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 5000,
+   "account": "신한",
+   "memo": "가나천국",
+   "date": "2026-12-23",
+   "time": "09:10",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shinhan-labeled",
+  "src": "real",
+  "by": "ha-card-benefit",
+  "pkg": "com.kakao.talk",
+  "app": "카카오톡",
+  "title": "신한카드",
+  "text": "[신한카드(1234)승인] 홍*동 - 승인금액: 12,623원(일시불) - 승인일시: 12/23 09:09 - 가맹점명: 가나리퍼블리카 - 누적금액: 631,799원 [신한카드 1544-7000]",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 12623,
+   "account": "신한",
+   "memo": "가나리퍼블리카",
+   "date": "2026-12-23",
+   "time": "09:09",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shinhan-usd",
+  "src": "real",
+  "by": "ha-card-benefit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1544-7000",
+  "text": "[Web발신]\n신한(1234)해외승인 홍*동 20.88 달러       (LU)12/23 00:05 WWW.SHOP 누적619,176원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "foreign": "20.88 달러",
+   "account": "신한",
+   "memo": "WWW.SHOP"
+  }
+ },
+ {
+  "id": "kbank-check",
+  "src": "real",
+  "by": "groo-damda-back",
+  "pkg": "com.kbankwith.smartbank",
+  "app": "케이뱅크",
+  "title": "케이뱅크",
+  "text": "승인 4,000원\n가유(GU) 샤로수길점\n카드(1234) | 12/23 19:09\n출금가능액 19,510원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 4000,
+   "account": "케이뱅크",
+   "memo": "가유(GU) 샤로수길점",
+   "date": "2026-12-23",
+   "time": "19:09",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "hyundai-app",
+  "src": "real",
+  "by": "groo-damda-back",
+  "pkg": "com.hyundaicard.appcard",
+  "app": "현대카드",
+  "title": "현대카드",
+  "text": "홍길동 님, 네이버 현대카드 승인 2,500원 일시불, 12/23 17:05\n가나스토어샤로수길점\n누적333,731원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 2500,
+   "account": "현대카드",
+   "memo": "가나스토어샤로수길점",
+   "date": "2026-12-23",
+   "time": "17:05",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "toss-pay",
+  "src": "open",
+  "by": "groo-damda-back",
+  "pkg": "viva.republica.toss",
+  "app": "토스",
+  "title": "25,760원 결제",
+  "text": "ABC 카드 | 가나요_위대한상상",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 25760,
+   "account": "토스뱅크",
+   "memo": "가나요_위대한상상",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "hyundai-m",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1577-6200",
+  "text": "[Web발신]\n현대 M 승인\n홍*동\n43,500원 일시불\n12/23 12:30\n가나다식당\n누적1,234,567원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 43500,
+   "account": "현대카드",
+   "memo": "가나다식당",
+   "date": "2026-12-23",
+   "time": "12:30",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "hyundai-autopay",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1577-6200",
+  "text": "[Web발신]\n[현대카드] 자동납부 승인 홍*동님\n가나공사 11월-요금 12,340원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 12340,
+   "account": "현대카드",
+   "memo": "가나공사 11월-요금",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "lotte-merchant-first",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-8100",
+  "text": "[Web발신]\n가나다 고기집 본점\n38,000원  승인\n홍*동 OO롯데카드 1*2*\n일시불 12/23 19:05\n누적 2,000,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 38000,
+   "account": "롯데카드",
+   "memo": "가나다 고기집 본점",
+   "date": "2026-12-23",
+   "time": "19:05",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "lotte-jpy",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-8100",
+  "text": "[Web발신]\nSAMPLE RAMEN\nJPY 1,200 해외승인 홍*동\nOO롯데카드 1*2* 일시불\n12/23 18:00 누적 1,900,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "foreign": "JPY 1,200",
+   "account": "롯데카드",
+   "memo": "SAMPLE RAMEN"
+  }
+ },
+ {
+  "id": "kb-approve",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-1688",
+  "text": "[Web발신]\nKB국민카드1234승인\n홍*동님\n9,000원 일시불\n12/23 13:10\n가나다 분식(샘플점)\n누적800,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 9000,
+   "account": "국민",
+   "memo": "가나다 분식(샘플점)",
+   "date": "2026-12-23",
+   "time": "13:10",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kb-install",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-1688",
+  "text": "[Web발신]\nKB국민카드1234승인\n홍*동님\n120,000원 05개월\n12/20 10:24\n샘플몰(페이)\n누적500,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 120000,
+   "account": "국민",
+   "memo": "샘플몰(페이)",
+   "date": "2026-12-20",
+   "time": "10:24",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kb-cancel",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-1688",
+  "text": "[Web발신]\nKB국민카드1234취소\n홍*동님\n120,000원 05개월\n12/20 10:32\n샘플몰(페이)\n누적380,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 120000,
+   "account": "국민",
+   "memo": "샘플몰(페이)",
+   "date": "2026-12-20",
+   "time": "10:32",
+   "kind": "expense",
+   "cancel": true
+  }
+ },
+ {
+  "id": "lotte-cancel",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-8100",
+  "text": "[Web발신]\n샘플 의원 취소처리\n210,000원\n홍*동 OO롯데카드 1*2*\n일시불 12/22 15:00\n누적 2,000,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 210000,
+   "account": "롯데카드",
+   "memo": "샘플 의원",
+   "date": "2026-12-22",
+   "time": "15:00",
+   "kind": "expense",
+   "cancel": true
+  }
+ },
+ {
+  "id": "hyundai-cancel",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1577-6200",
+  "text": "[Web발신]\n[현대카드] 홍*동님 12/08 샘플\n클리닉 사용 2,750,000원 취소처리\n되었습니다",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 2750000,
+   "account": "현대카드",
+   "memo": "샘플 클리닉",
+   "date": "2026-12-08",
+   "time": "",
+   "kind": "expense",
+   "cancel": true
+  }
+ },
+ {
+  "id": "year-rollover",
+  "src": "real",
+  "by": "bab-zip",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-1688",
+  "text": "[Web발신]\nKB국민카드1234승인\n홍*동님\n1,000원 일시불\n12/31 23:59\n가나편의점\n누적1원",
+  "at": "2027-01-01T00:01",
+  "want": {
+   "amount": 1000,
+   "account": "국민",
+   "memo": "가나편의점",
+   "date": "2026-12-31",
+   "time": "23:59",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "hyundai-business",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "⁨1577-6200⁩",
+  "text": "[Web발신]\n현대 MY BUSINESS 승인\n홍*동\n210,000원 일시불\n12/23 10:26\n(주)가나상사\n누적1,969,970원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 210000,
+   "account": "현대카드",
+   "memo": "(주)가나상사",
+   "date": "2026-12-23",
+   "time": "10:26",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "hyundai-naver-tax",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1577-6200",
+  "text": "[Web발신]\n현대 네이버 승인\n홍*동\n26,298원 일시불\n12/23 17:30\n관세(네이버페이)\n누적1,759,970원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 26298,
+   "account": "현대카드",
+   "memo": "관세(네이버페이)",
+   "date": "2026-12-23",
+   "time": "17:30",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "lotte-corp",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "롯데카드결재내역",
+  "text": "[Web발신]\n메가가나커피\n12,800원 승인\n홍*동 롯데법인1234\n일시불 12/23 09:27\n누적723,270원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 12800,
+   "account": "롯데카드",
+   "memo": "메가가나커피",
+   "date": "2026-12-23",
+   "time": "09:27",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "lotte-cancel-late",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "롯데카드결재내역",
+  "text": "[Web발신]\n토스페이먼츠 주식회사\n118,329원 취소완료\n홍*동 롯데1*3*\n12/20",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 118329,
+   "account": "롯데카드",
+   "memo": "토스페이먼츠 주식회사",
+   "date": "2026-12-20",
+   "time": "",
+   "kind": "expense",
+   "cancel": true
+  }
+ },
+ {
+  "id": "lotte-autopay",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "롯데카드결재내역",
+  "text": "[Web발신]\nLG U+ 통신요금 자동이체\n28,100원(1건) 승인\n홍*동 롯데1*3*\n12/22",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 28100,
+   "account": "롯데카드",
+   "memo": "LG U+ 통신요금 자동이체",
+   "date": "2026-12-22",
+   "time": "",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "lotte-krw-abroad",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "롯데카드결재내역",
+  "text": "[Web발신]\nWWW.SHOP\nKRW 14,907 해외승인\n홍*동 롯데1*3*\n일시불 12/23 13:36\n누적3,409,068원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 14907,
+   "account": "롯데카드",
+   "memo": "WWW.SHOP",
+   "date": "2026-12-23",
+   "time": "13:36",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "hana-one-line",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "하나카드결재",
+  "text": "[Web발신]\n하나1*3*승인 홍*동 4,500원 일시불 12/23 15:16 동네식품 누적1,146,438원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 4500,
+   "account": "하나",
+   "memo": "동네식품",
+   "date": "2026-12-23",
+   "time": "15:16",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "hana-app",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.hanaskcard.paycla",
+  "app": "하나카드",
+  "title": "(결제) 4,500원",
+  "text": "동네식품 / 신용(일시불,1*3*) / 12.23 15:16 / 누적이용금액 1,146,438원",
+  "at": "2026-12-23T15:21",
+  "want": {
+   "amount": 4500,
+   "account": "하나",
+   "memo": "동네식품",
+   "date": "2026-12-23",
+   "time": "15:16",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "hana-app-cancel",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.hanaskcard.paycla",
+  "app": "하나카드",
+  "title": "(결제취소) -160,000원",
+  "text": "할인취소 -10,320원 / 신용(일시불,1*3*) / 12.20 13:38 / 가나에너지(주)직영점",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 160000,
+   "account": "하나",
+   "memo": "가나에너지(주)직영점",
+   "date": "2026-12-20",
+   "time": "13:38",
+   "kind": "expense",
+   "cancel": true
+  }
+ },
+ {
+  "id": "samsung-wallet",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.spay",
+  "app": "삼성월렛",
+  "title": "₩19,800 결제 완료",
+  "text": "과일가게(본점)",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 19800,
+   "account": "",
+   "memo": "과일가게(본점)",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shinhan-bank-out",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "신한은행",
+  "text": "[Web발신]\n[신한은행]12/23\n16:41:08\n[110-***-000000]\n출금\n1,000원\n(김가나)",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 1000,
+   "account": "신한",
+   "memo": "(김가나)",
+   "date": "2026-12-23",
+   "time": "16:41",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kb-bank-out",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "국민은행",
+  "text": "[Web발신]\n[KB]12/23 12:05\n123456**789\n동네마트\n출금\n160,370\n잔액626,471",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 160370,
+   "account": "국민",
+   "memo": "동네마트",
+   "date": "2026-12-23",
+   "time": "12:05",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shinhan-sol-out",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.shinhan.sbanking",
+  "app": "신한 SOL뱅크",
+  "title": "출금",
+  "text": "1,000원 김가나 입출금(0000)\r\n12.23 16:41 ",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 1000,
+   "account": "신한",
+   "memo": "김가나",
+   "date": "2026-12-23",
+   "time": "16:41",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kakaobank-out",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kakaobank.channel",
+  "app": "카카오뱅크",
+  "title": "출금 200,000원",
+  "text": "개인사업자통장(1111) → (주)거래처\r\n잔액 136,088원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 200000,
+   "account": "카카오뱅크",
+   "memo": "(주)거래처",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kakaobank-in",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kakaobank.channel",
+  "app": "카카오뱅크",
+  "title": "입금 50,440원",
+  "text": "Npay정산 → 개인사업자통장(1111)\r\n잔액 50,440원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 50440,
+   "account": "카카오뱅크",
+   "memo": "Npay정산",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "income"
+  }
+ },
+ {
+  "id": "kakaobank-interest",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kakaobank.channel",
+  "app": "카카오뱅크",
+  "title": "오늘은 정기이자 받는 날!",
+  "text": "입출금통장(0000)에 147원이 입금되었어요.",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 147,
+   "account": "카카오뱅크",
+   "memo": null,
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "income",
+   "type": "이자"
+  }
+ },
+ {
+  "id": "kakaobank-check",
+  "src": "open",
+  "by": "iphone-bank-alert-ledger",
+  "pkg": "com.kakaobank.channel",
+  "app": "카카오뱅크",
+  "title": "출금 8,500원",
+  "text": "체크카드(0000) | 예시서점\n잔액 31,500원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 8500,
+   "account": "카카오뱅크",
+   "memo": "예시서점",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kbank-out",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kbankwith.smartbank",
+  "app": "케이뱅크",
+  "title": "케이뱅크",
+  "text": "출금 52,993원\n대출이자상환 | 생활통장(0000)\n잔액 56,669원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 52993,
+   "account": "케이뱅크",
+   "memo": "대출이자상환",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "toss-bill-sentence",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "viva.republica.toss",
+  "app": "토스",
+  "title": "요금납부 출금",
+  "text": "내 토스뱅크 통장에서 32,800원이 출금됐어요. 가나통신",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 32800,
+   "account": "토스뱅크",
+   "memo": "가나통신",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kakaobank-own-in",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kakaobank.channel",
+  "app": "카카오뱅크",
+  "title": "입금 300,000원",
+  "text": "홍길동 → 개인사업자통장(2222)\r\n잔액 300,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "kind": "transfer",
+   "amount": 300000,
+   "account": "",
+   "to": "카카오뱅크"
+  }
+ },
+ {
+  "id": "toss-own-in",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "viva.republica.toss",
+  "app": "토스",
+  "title": "2,530,159원 입금",
+  "text": "홍길동(가게) → 내 토스뱅크 통장",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "kind": "transfer",
+   "amount": 2530159,
+   "account": "",
+   "to": "토스뱅크"
+  }
+ },
+ {
+  "id": "toss-own-auto",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "viva.republica.toss",
+  "app": "토스",
+  "title": "2,000,000원 자동이체",
+  "text": "내 토스뱅크 통장 → 홍길동 (개인통장0000)",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "kind": "transfer",
+   "amount": 2000000,
+   "account": "토스뱅크",
+   "to": ""
+  }
+ },
+ {
+  "id": "kbank-own-out",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kbankwith.smartbank",
+  "app": "케이뱅크",
+  "title": "케이뱅크",
+  "text": "출금 3,000,000원\n홍길동 | 생활통장(0000)\n잔액 109,662원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "kind": "transfer",
+   "amount": 3000000,
+   "account": "케이뱅크",
+   "to": ""
+  }
+ },
+ {
+  "id": "kakaobank-card-bill",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kakaobank.channel",
+  "app": "카카오뱅크",
+  "title": "출금 500,000원",
+  "text": "생활비통장(1111) → 롯데카드\r\n잔액 0원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "kind": "transfer",
+   "amount": 500000,
+   "account": "카카오뱅크",
+   "to": "롯데카드"
+  }
+ },
+ {
+  "id": "toss-card-bill",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "viva.republica.toss",
+  "app": "토스",
+  "title": "요금납부 19,100원 출금",
+  "text": "내 토스뱅크 통장 → 현대카드",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "kind": "transfer",
+   "amount": 19100,
+   "account": "토스뱅크",
+   "to": "현대카드"
+  }
+ },
+ {
+  "id": "toss-card-bill-sentence",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "viva.republica.toss",
+  "app": "토스",
+  "title": "요금납부 출금",
+  "text": "토스뱅크 통장에서 KB국민카드로 1,081,480원이 출금됐어요.",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "kind": "transfer",
+   "amount": 1081480,
+   "account": "토스뱅크",
+   "to": "국민"
+  }
+ },
+ {
+  "id": "safebox",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kakaobank.channel",
+  "app": "카카오뱅크",
+  "title": "모임통장 출금 91,433원",
+  "text": "모임통장(0000) → 세이프박스",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "bill-lotte",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "롯데카드결재내역",
+  "text": "[Web발신]\n[롯데카드]12/26출금예정2,668,841원",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "bill-hyundai",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1577-6000",
+  "text": "[Web발신]\n[현대카드] 홍*동님 12/12결제금액 1,009,601원(12/04기준)",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "bill-kb",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "국민카드",
+  "text": "[Web발신]\n[KB국민카드]홍*동님 12/16 카드대금 1,540,916원(12/03기준)",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "bill-hana",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1800-1111",
+  "text": "[Web발신]\n[하나카드] 결제예정금액 안내\n홍*동님, 이번 달 결제하실 금액은\n93,261원입니다.\n이용 취소 내역은 앱에서 확인하세요.",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "bill-paid-hyundai",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1577-6000",
+  "text": "[Web발신]\n[현대카드] 홍*동님 12/13 1,629,213원이 입금되었습니다",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "bill-paid-lotte",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "롯데카드결재내역",
+  "text": "[Web발신]\n[롯데카드] 홍*동 회원님, 12/17 토스뱅크에서 2,670,115원 출금되었습니다.",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "bill-paid-kb",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kbcard.cxh.appcard",
+  "app": "KB Pay",
+  "title": "KB Pay",
+  "text": "KB국민카드 홍*동님 12/17 17:24 카드대금 165,001원 결제완료(오픈뱅킹) ",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "prepaid-hana",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.hanaskcard.paycla",
+  "app": "하나카드",
+  "title": "선결제 알림",
+  "text": "홍*동 님 12월 17일 토스뱅크 계좌에서 345,278원이 선결제 되었습니다.",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "overpaid-lotte",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.lcacApp",
+  "app": "디지로카",
+  "title": "홍*동님, 초과 납부한 금액을 환불받았어요.",
+  "text": "12/18(금)에 492,125원을 결제계좌로 돌려받았어요.",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "toss-failed",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "viva.republica.toss",
+  "app": "토스",
+  "title": "요금납부 출금",
+  "text": "토스뱅크 통장에서 롯데카드로 768,630원 출금이 안 됐어요.",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "toss-soon",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "viva.republica.toss",
+  "app": "토스",
+  "title": "오늘 납부 예정",
+  "text": "오늘 하나카드에서 319,938원 출금할 예정이에요. 토스뱅크 통장 (0000)에서 출금돼요.",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "person-sms",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "010-0000-0000",
+  "text": "3찬 취소 1000원 맞으실까요?",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "person-forward",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "010-0000-0000",
+  "text": "KB국민카드1234승인\n홍*동님\n8,000원 일시불\n12/23 08:10\n가나편의점\n누적8,000원",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "friend-chat",
+  "src": "open",
+  "by": "kr_ledger_kit",
+  "pkg": "com.kakao.talk",
+  "app": "카카오톡",
+  "title": "친구",
+  "text": "카드 승인 12,000원 나왔어 12/23 12:34",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "woori-check",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "우리카드",
+  "text": "[Web발신]\n우리체크(1234)승인\n홍*동님\n7,900원\n12/23 08:20\n카페가나",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 7900,
+   "account": "우리",
+   "memo": "카페가나",
+   "date": "2026-12-23",
+   "time": "08:20",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "nh-card",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1644-4000",
+  "text": "[Web발신]\nNH농협카드1234승인\n홍*동\n9,800원 일시불\n12/23 09:10\n하나로마트 양재점\n누적500,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 9800,
+   "account": "농협",
+   "memo": "하나로마트 양재점",
+   "date": "2026-12-23",
+   "time": "09:10",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "nh-bank-out",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-2100",
+  "text": "[Web발신]\n농협 출금50,000원\n12/23 18:11 302-****-1234-51\n김가나 잔액1,200,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 50000,
+   "account": "농협",
+   "memo": "김가나",
+   "date": "2026-12-23",
+   "time": "18:11",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "woori-bank-in",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-5000",
+  "text": "[Web발신]\n우리 12/23 10:15\n*123456\n입금 70,000원\n이가나\n잔액 170,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 70000,
+   "account": "우리",
+   "memo": "이가나",
+   "date": "2026-12-23",
+   "time": "10:15",
+   "kind": "income"
+  }
+ },
+ {
+  "id": "ibk-bank-in",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-2588",
+  "text": "[Web발신]\n[기업은행] 12/23 13:02\n입금 1,200,000원\n가나상사급여\n잔액 2,000,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 1200000,
+   "account": "기업",
+   "memo": "가나상사급여",
+   "date": "2026-12-23",
+   "time": "13:02",
+   "kind": "income",
+   "type": "월급"
+  }
+ },
+ {
+  "id": "hana-bank-out",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1599-1111",
+  "text": "[Web발신]\n하나,12/23,14:20\n123******45678\n출금30,000원\n박가나\n잔액500,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 30000,
+   "account": "하나",
+   "memo": "박가나",
+   "date": "2026-12-23",
+   "time": "14:20",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "kakaopay",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.kakaopay.app",
+  "app": "카카오페이",
+  "title": "결제 완료",
+  "text": "가나편의점에서 3,200원을 결제했어요.",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 3200,
+   "account": "",
+   "memo": "가나편의점",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "naverpay",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.naverfin.payapp",
+  "app": "네이버페이",
+  "title": "네이버페이",
+  "text": "가나몰 15,900원 결제가 완료되었습니다.",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 15900,
+   "account": "",
+   "memo": "가나몰",
+   "date": "2026-12-23",
+   "time": "19:31",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shop-named-cancel",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1544-7000",
+  "text": "[Web발신]\n신한(1234)승인 홍*동 5,000원 12/23 09:10 취소없는여행사 잔액 0원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 5000,
+   "account": "신한",
+   "memo": "취소없는여행사",
+   "date": "2026-12-23",
+   "time": "09:10",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "shop-named-today",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1544-7000",
+  "text": "[Web발신]\n신한(1234)승인 홍*동 25,000원 12/23 09:10 오늘의집",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 25000,
+   "account": "신한",
+   "memo": "오늘의집",
+   "date": "2026-12-23",
+   "time": "09:10",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "discount-line",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.samsung.android.messaging",
+  "app": "메시지",
+  "title": "1588-1688",
+  "text": "[Web발신]\nKB국민카드1234승인\n홍*동님\n10,000원 일시불\n12/23 13:10\n가나영화관\n청구할인 3,000원\n누적800,000원",
+  "at": "2026-12-23T19:31",
+  "want": {
+   "amount": 10000,
+   "account": "국민",
+   "memo": null,
+   "date": "2026-12-23",
+   "time": "13:10",
+   "kind": "expense"
+  }
+ },
+ {
+  "id": "pay-request",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.example.shop",
+  "app": "가나쇼핑",
+  "title": "가나쇼핑",
+  "text": "주문하신 상품 12,000원을 결제해 주세요.",
+  "at": "2026-12-23T19:31",
+  "want": null
+ },
+ {
+  "id": "card-company-ad",
+  "src": "guess",
+  "by": "",
+  "pkg": "com.hyundaicard.appcard",
+  "app": "현대카드",
+  "title": "현대카드",
+  "text": "(광고) 5,000원 결제하면 돌려드려요",
+  "at": "2026-12-23T19:31",
+  "want": null
+ }
+]

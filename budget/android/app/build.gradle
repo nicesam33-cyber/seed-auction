@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+// 웹 화면(index.html, parser.js)을 그대로 앱에 담습니다.
+def web = layout.buildDirectory.dir('web')
+def copyWeb = tasks.register('copyWeb', Copy) {
+    from(rootProject.file('..')) { include 'index.html', 'parser.js' }
+    into web
+}
+
+android {
+    namespace 'kr.malgagyebu.app'
+    compileSdk 34
+    defaultConfig { applicationId 'kr.malgagyebu.app'; minSdk 26; targetSdk 34; versionCode 2; versionName '1.1' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir web
+    // 서명 열쇠는 저장소에 두지 않고 환경 변수로 받습니다.
+    def ks = System.getenv('GAGYEBU_KEYSTORE')
+    if (ks) signingConfigs { own { storeFile file(ks); storePassword System.getenv('GAGYEBU_KEYPASS'); keyAlias 'gagyebu'; keyPassword System.getenv('GAGYEBU_KEYPASS') } }
+    buildTypes { release { minifyEnabled false; if (ks) signingConfig signingConfigs.own } }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
+tasks.withType(Test).configureEach { systemProperty 'notices', rootProject.file('../notices.json').path; inputs.file(rootProject.file('../notices.json')) }
+tasks.named('preBuild') { dependsOn copyWeb }
